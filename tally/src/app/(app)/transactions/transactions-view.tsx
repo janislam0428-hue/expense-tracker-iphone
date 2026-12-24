@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TxListHeader, TxRow, type TxRowData } from "@/components/app/tx-row";
+import { formatMoney } from "@/lib/money";
+import { MONTHLY_TOTAL_SPENDING_CAP_HKD, evaluateMonthlyCap } from "@/lib/reference/subcategories";
 import { formatInZone } from "@/lib/time";
 import { addTransaction, updateTransaction, deleteTransaction } from "./actions";
 
@@ -30,7 +32,11 @@ export function TransactionsView({
 }) {
   const [transactions, setTransactions] = useState(initialTransactions);
   const [search, setSearch] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState<string>("all");
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
   const [selectedCat, setSelectedCat] = useState<string>("all");
+  const [selectedSubcat, setSelectedSubcat] = useState<string>("all");
   const [selectedSource, setSelectedSource] = useState<string>("all");
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<TxRowData | null>(null);
@@ -54,23 +60,87 @@ export function TransactionsView({
     setEditingTx(tx);
   };
 
-  const filtered = transactions.filter((t) => {
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      const matchMerchant = t.merchant.toLowerCase().includes(q);
-      const matchDesc = t.description?.toLowerCase().includes(q) ?? false;
-      const matchNotes = t.notes?.toLowerCase().includes(q) ?? false;
-      const matchSub = t.subcategory?.name.toLowerCase().includes(q) ?? false;
-      if (!matchMerchant && !matchDesc && !matchNotes && !matchSub) return false;
+  const availableMonths = useMemo(() => {
+    const months = new Set<string>();
+    for (const t of transactions) {
+      months.add(formatInZone(t.occurredAt, "yyyy-MM", zone));
     }
+    return Array.from(months).sort((a, b) => b.localeCompare(a));
+  }, [transactions, zone]);
+
+  const subcategoryFilterOptions = useMemo(() => {
     if (selectedCat !== "all") {
-      if (t.category?.name !== selectedCat) return false;
+      const cat = categories.find((c) => c.name === selectedCat);
+      return (cat?.children ?? []).map((s) => ({ id: s.id, name: s.name }));
     }
-    if (selectedSource !== "all") {
-      if (t.source.name !== selectedSource) return false;
+    const seen = new Set<string>();
+    const allSubs: Option[] = [];
+    for (const c of categories) {
+      for (const s of c.children ?? []) {
+        if (!seen.has(s.name)) {
+          seen.add(s.name);
+          allSubs.push({ id: s.id, name: s.name });
+        }
+      }
     }
-    return true;
-  });
+    return allSubs.sort((a, b) => a.name.localeCompare(b.name));
+  }, [categories, selectedCat]);
+
+  const filtered = useMemo(() => {
+    return transactions.filter((t) => {
+      const txDay = formatInZone(t.occurredAt, "yyyy-MM-dd", zone);
+      if (dateFrom || dateTo) {
+        if (dateFrom && txDay < dateFrom) return false;
+        if (dateTo && txDay > dateTo) return false;
+      } else if (selectedMonth !== "all") {
+        if (!txDay.startsWith(selectedMonth)) return false;
+      }
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const matchMerchant = t.merchant.toLowerCase().includes(q);
+        const matchDesc = t.description?.toLowerCase().includes(q) ?? false;
+        const matchNotes = t.notes?.toLowerCase().includes(q) ?? false;
+        const matchSub = t.subcategory?.name.toLowerCase().includes(q) ?? false;
+        if (!matchMerchant && !matchDesc && !matchNotes && !matchSub) return false;
+      }
+      if (selectedCat !== "all" && t.category?.name !== selectedCat) {
+        return false;
+      }
+      if (selectedSubcat !== "all" && t.subcategory?.name !== selectedSubcat) {
+        return false;
+      }
+      if (selectedSource !== "all" && t.source.name !== selectedSource) {
+        return false;
+      }
+      return true;
+    });
+  }, [transactions, zone, dateFrom, dateTo, selectedMonth, search, selectedCat, selectedSubcat, selectedSource]);
+
+  const filteredSpendingMinor = useMemo(
+    () =>
+      filtered.reduce((sum, t) => (t.type === "expense" ? sum + t.amountMinor : sum), 0),
+    [filtered],
+  );
+
+  const isFullMonthAllCategories =
+    selectedMonth !== "all" &&
+    !dateFrom &&
+    !dateTo &&
+    selectedCat === "all" &&
+    selectedSubcat === "all" &&
+    selectedSource === "all" &&
+    !search.trim();
+
+  const monthlyCapStatus = evaluateMonthlyCap(filteredSpendingMinor / 100);
+  const hasActiveFilters = Boolean(
+    search ||
+      selectedMonth !== "all" ||
+      dateFrom ||
+      dateTo ||
+      selectedCat !== "all" ||
+      selectedSubcat !== "all" ||
+      selectedSource !== "all",
+  );
 
   const handleDelete = (id: string, merchant: string) => {
     if (!confirm(`Delete transaction for ${merchant}?`)) return;
@@ -88,20 +158,80 @@ export function TransactionsView({
   return (
     <div className="flex flex-col gap-5">
       {/* Controls Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[200px] flex-1 sm:max-w-[280px]">
-            <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
-            <Input
-              placeholder="Search merchant or notes…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-9"
-            />
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-1 flex-wrap items-center gap-2.5">
+            <div className="relative min-w-[180px] flex-1 sm:max-w-[240px]">
+              <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" aria-hidden />
+              <Input
+                placeholder="Search merchant or notes…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-8 h-9"
+              />
+            </div>
+
+            <Select
+              value={selectedMonth}
+              onValueChange={(val) => {
+                setSelectedMonth(val);
+                setDateFrom("");
+                setDateTo("");
+              }}
+            >
+              <SelectTrigger className="w-[130px] h-9">
+                <SelectValue placeholder="Month" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Months</SelectItem>
+                {availableMonths.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {m}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <div className="flex items-center gap-1.5">
+              <Input
+                type="date"
+                aria-label="From date"
+                value={dateFrom}
+                onChange={(e) => {
+                  setDateFrom(e.target.value);
+                  setSelectedMonth("all");
+                }}
+                className="h-9 w-[142px] text-[12.5px]"
+              />
+              <span className="text-xs text-muted-foreground">to</span>
+              <Input
+                type="date"
+                aria-label="To date"
+                value={dateTo}
+                onChange={(e) => {
+                  setDateTo(e.target.value);
+                  setSelectedMonth("all");
+                }}
+                className="h-9 w-[142px] text-[12.5px]"
+              />
+            </div>
           </div>
 
-          <Select value={selectedCat} onValueChange={setSelectedCat}>
-            <SelectTrigger className="w-[140px] h-9">
+          <Button onClick={openAddModal} className="h-9 gap-1.5 shrink-0">
+            <Plus className="size-4" />
+            Add transaction
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Select
+            value={selectedCat}
+            onValueChange={(val) => {
+              setSelectedCat(val);
+              setSelectedSubcat("all");
+            }}
+          >
+            <SelectTrigger className="w-[150px] h-9">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
@@ -114,8 +244,22 @@ export function TransactionsView({
             </SelectContent>
           </Select>
 
+          <Select value={selectedSubcat} onValueChange={setSelectedSubcat}>
+            <SelectTrigger className="w-[165px] h-9">
+              <SelectValue placeholder="Subcategory" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Subcategories</SelectItem>
+              {subcategoryFilterOptions.map((sub) => (
+                <SelectItem key={sub.name} value={sub.name}>
+                  {sub.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           <Select value={selectedSource} onValueChange={setSelectedSource}>
-            <SelectTrigger className="w-[130px] h-9">
+            <SelectTrigger className="w-[135px] h-9">
               <SelectValue placeholder="Source" />
             </SelectTrigger>
             <SelectContent>
@@ -128,13 +272,17 @@ export function TransactionsView({
             </SelectContent>
           </Select>
 
-          {(search || selectedCat !== "all" || selectedSource !== "all") && (
+          {hasActiveFilters && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
                 setSearch("");
+                setSelectedMonth("all");
+                setDateFrom("");
+                setDateTo("");
                 setSelectedCat("all");
+                setSelectedSubcat("all");
                 setSelectedSource("all");
               }}
               className="text-muted-foreground text-[12.5px]"
@@ -144,10 +292,30 @@ export function TransactionsView({
           )}
         </div>
 
-        <Button onClick={openAddModal} className="h-9 gap-1.5 shrink-0">
-          <Plus className="size-4" />
-          Add transaction
-        </Button>
+        {/* Filtered spending total & monthly HK$5,000 cap status */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+          <div className="text-[13px] text-muted-foreground">
+            Filtered spending ({filtered.length} transaction{filtered.length === 1 ? "" : "s"}):{" "}
+            <strong className="text-[15px] font-semibold text-foreground tabular">
+              {formatMoney(filteredSpendingMinor, currency)}
+            </strong>
+          </div>
+          {isFullMonthAllCategories && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium tabular ${
+                monthlyCapStatus.isExceeded
+                  ? "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
+                  : monthlyCapStatus.isWarning
+                  ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                  : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+              }`}
+            >
+              {monthlyCapStatus.isExceeded
+                ? `Over $${MONTHLY_TOTAL_SPENDING_CAP_HKD.toLocaleString()} monthly cap by $${Math.abs(monthlyCapStatus.remaining).toFixed(2)}`
+                : `$${monthlyCapStatus.remaining.toFixed(2)} left of $${MONTHLY_TOTAL_SPENDING_CAP_HKD.toLocaleString()} cap (${monthlyCapStatus.percentUsed}%)`}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Add Transaction Modal */}

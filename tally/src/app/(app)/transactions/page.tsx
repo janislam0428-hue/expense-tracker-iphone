@@ -21,7 +21,7 @@ export default async function TransactionsPage() {
     db.transaction.findMany({
       where,
       orderBy: { occurredAt: "desc" },
-      take: 200,
+      take: 2000,
       include: { category: true, subcategory: true, source: true, purpose: true },
     }),
     db.transaction.count({ where }),
@@ -37,7 +37,7 @@ export default async function TransactionsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Transactions"
-        description={`${total.toLocaleString("en-HK")} transactions recorded. Showing recent transactions.`}
+        description={`${total.toLocaleString("en-HK")} transactions recorded. Filter by month, date range, category, or subcategory.`}
       />
       <TransactionsView
         initialTransactions={rows}

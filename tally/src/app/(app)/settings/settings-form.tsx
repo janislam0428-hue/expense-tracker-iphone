@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dot, Tag } from "@/components/app/tag";
 import { saveSettings, type FormState } from "./actions";
 import { CURRENCIES, TIMEZONES } from "./options";
+import { MONTHLY_TOTAL_SPENDING_CAP_HKD } from "@/lib/reference/subcategories";
 import type { ThresholdLogEntry } from "@/lib/queries/overview";
 
 type CategoryThresholdItem = {
@@ -67,6 +68,16 @@ export function SettingsForm(p: Props) {
   const [comments, setComments] = useState<Record<string, string>>({});
   const [sources, setSources] = useState<Record<string, "suggestion" | "manual">>({});
   const [globalComment, setGlobalComment] = useState("");
+  const [defaultAlertInput, setDefaultAlertInput] = useState(p.alertThreshold);
+
+  const parsedDefaultAlert = Number(defaultAlertInput) || 0;
+  const combinedMonthlyThreshold = p.categories.reduce((sum, c) => {
+    const raw = (overrides[c.id] ?? "").trim();
+    const effective = raw === "" ? parsedDefaultAlert : Number(raw) || 0;
+    return sum + effective;
+  }, 0);
+  const isOverCap = combinedMonthlyThreshold > MONTHLY_TOTAL_SPENDING_CAP_HKD;
+  const capDiff = Math.abs(combinedMonthlyThreshold - MONTHLY_TOTAL_SPENDING_CAP_HKD);
 
   useEffect(() => {
     if (state?.ok) {
@@ -186,7 +197,8 @@ export function SettingsForm(p: Props) {
             id="alertThreshold"
             name="alertThreshold"
             inputMode="decimal"
-            defaultValue={p.alertThreshold}
+            value={defaultAlertInput}
+            onChange={(e) => setDefaultAlertInput(e.target.value)}
             className="tabular"
           />
         </Field>
@@ -213,7 +225,28 @@ export function SettingsForm(p: Props) {
             </p>
           </div>
 
-          <ul className="flex max-w-[780px] flex-col divide-y divide-border/60 rounded-xl border border-border bg-card px-3.5 py-1">
+          <div className="flex max-w-[780px] flex-col gap-3">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[13px] ${
+                isOverCap
+                  ? "border-red-300 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                  : "border-emerald-300/70 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300"
+              }`}
+            >
+              <span>
+                Combined monthly threshold across all categories:{" "}
+                <strong className="tabular font-semibold">
+                  ${combinedMonthlyThreshold.toLocaleString("en-HK", { maximumFractionDigits: 0 })}
+                </strong>{" "}
+                / ${MONTHLY_TOTAL_SPENDING_CAP_HKD.toLocaleString()}
+              </span>
+              <span className="text-[12px] font-medium tabular">
+                {isOverCap
+                  ? `Over cap by $${capDiff.toLocaleString("en-HK", { maximumFractionDigits: 0 })}`
+                  : `$${capDiff.toLocaleString("en-HK", { maximumFractionDigits: 0 })} remaining`}
+              </span>
+            </div>
+          <ul className="flex flex-col divide-y divide-border/60 rounded-xl border border-border bg-card px-3.5 py-1">
             {p.categories.map((c) => {
               const isChanged = (overrides[c.id] ?? "") !== c.override;
               return (
@@ -287,6 +320,7 @@ export function SettingsForm(p: Props) {
               );
             })}
           </ul>
+          </div>
         </div>
 
         {/* Documented Threshold Change History */}
@@ -344,7 +378,7 @@ export function SettingsForm(p: Props) {
       </section>
 
       <div>
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" disabled={pending || isOverCap}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
           Save settings
         </Button>
