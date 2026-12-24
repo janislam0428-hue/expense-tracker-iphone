@@ -318,6 +318,9 @@ export function classifyMerchant(merchant: string): Classification | null {
     [/furniture|homeware|hardware|家居|傢俬|家品|五金/, "Personal Expense", "Home"],
     [/cinema|movie|theatre|museum|exhibition|yoga|pilates|戲院|電影|博物館|展覽|瑜伽/, "Personal Expense", "Leisure activities"],
     [/bookstore|bookshop|stationery|書店|書局|文具/, "Personal Expense", "Learning & development"],
+    [/birthday\s*dinner|bday\s*dinner|birthday\s*treat|birthday\s*meal|生日飯|生日晚餐/, "Gift", "Birthday Dinner"],
+    [/cafe\s*hopping|café\s*hopping/, "Personal Expense", "Cafe Hopping"],
+    [/bar\s*hopping/, "Personal Expense", "Bar Hopping"],
     [/florist|flower|gift|hamper|花店|禮物/, "Gift", "Gift"],
     [/airline|airways|flight|航空/, "Travel Expense", "Flights"],
     [/hotel|resort|hostel|酒店/, "Travel Expense", "Accommodation"],
@@ -571,10 +574,10 @@ Choose exactly ONE category and subcategory from this list:
 - Food: Restaurant | Cafe | Fast food | Food delivery | Bakery | Dessert
 - Gathering: Group meal | Drinks & desserts | Gathering activity
 - Groceries: Supermarket | Convenience store | Wet market
-- Gift: Gift | Red packet
+- Gift: Gift | Red packet | Birthday Dinner
 - Bills: Phone | Internet | Utilities | Car | Insurance
 - Subscription: App | AI | Learning | Streaming | News | Gym Membership
-- Personal Expense: Daily essentials | Leisure clothing | Work clothing | Makeup | Skincare | Accessories | Health & supplements | Beauty treatments | Leisure activities | Learning & development | Electronics | Home
+- Personal Expense: Daily essentials | Leisure clothing | Work clothing | Makeup | Skincare | Accessories | Health & supplements | Beauty treatments | Leisure activities | Learning & development | Electronics | Home | Coffee | Cafe Hopping | Bar Hopping
 - Travel Expense: Flights | Accommodation | Trip transport | Trip meals | Trip activities
 Respond ONLY with valid JSON: {"category":"...","subcategory":"..."} or {"category":null} if completely unknown.`;
 

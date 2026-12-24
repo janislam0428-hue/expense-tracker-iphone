@@ -11,17 +11,19 @@ export const metadata: Metadata = {
   title: { default: "Tally", template: "%s · Tally" },
   description: "Personal spending tracker",
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: "Tally", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Tally", statusBarStyle: "black-translucent" },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#191919" },
-  ],
+  themeColor: "#7a848e",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -9,7 +9,11 @@ import { hashPassword } from "@/lib/auth/password";
 import { loadDemoData, removeDemoData } from "@/lib/demo/apply";
 import { toMinor } from "@/lib/money";
 import { formatInZone, monthPeriod } from "@/lib/time";
+import { MONTHLY_TOTAL_SPENDING_CAP_HKD } from "@/lib/reference/subcategories";
 import { CURRENCIES } from "./options";
+
+const NON_SPEND_CATEGORIES = new Set(["Money Received", "Top ups & Transfers"]);
+const TOTAL_MONTHLY_CAP_MINOR = MONTHLY_TOTAL_SPENDING_CAP_HKD * 100;
 
 export type FormState = { ok?: string; error?: string } | undefined;
 
@@ -88,6 +92,24 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
       if (!p.success) return { error: "Category alert amounts must be plain numbers, or blank for the default" };
       overrides.push({ id: catId, value: p.data, comment, source });
     }
+  }
+
+  // Enforce HK$5,000 combined monthly threshold cap across all spending categories
+  const overrideMap = new Map(overrides.map((o) => [o.id, o.value]));
+  const totalThresholdMinor = existingCategories
+    .filter((c) => !NON_SPEND_CATEGORIES.has(c.name))
+    .reduce((sum, c) => {
+      const effective = overrideMap.has(c.id)
+        ? overrideMap.get(c.id) ?? d.alertThreshold
+        : c.monthlyAlertMinor ?? d.alertThreshold;
+      return sum + effective;
+    }, 0);
+
+  if (totalThresholdMinor > TOTAL_MONTHLY_CAP_MINOR) {
+    const overBy = ((totalThresholdMinor - TOTAL_MONTHLY_CAP_MINOR) / 100).toFixed(0);
+    return {
+      error: `Combined monthly thresholds ($${Math.round(totalThresholdMinor / 100).toLocaleString()}) exceed your $${MONTHLY_TOTAL_SPENDING_CAP_HKD.toLocaleString()} monthly cap by $${overBy}. Lower one or more categories before saving.`,
+    };
   }
 
   let changedCount = 0;
@@ -201,7 +223,25 @@ export async function updateCategoryThresholdQuick(
     const existingCat = await db.category.findUnique({ where: { id: categoryId } });
     if (!existingCat) return { error: "Category not found" };
 
-    const prevEffective = existingCat.monthlyAlertMinor ?? settings?.alertThresholdMinor ?? 200000;
+    const defaultAlertMinor = settings?.alertThresholdMinor ?? 200000;
+    const allSpendingCats = await db.category.findMany({
+      where: { parentId: null, archived: false },
+    });
+    const projectedTotalMinor = allSpendingCats
+      .filter((c) => !NON_SPEND_CATEGORIES.has(c.name))
+      .reduce((sum, c) => {
+        if (c.id === categoryId) return sum + amountMinor;
+        return sum + (c.monthlyAlertMinor ?? defaultAlertMinor);
+      }, 0);
+
+    if (projectedTotalMinor > TOTAL_MONTHLY_CAP_MINOR) {
+      const overBy = ((projectedTotalMinor - TOTAL_MONTHLY_CAP_MINOR) / 100).toFixed(0);
+      return {
+        error: `This update would bring total monthly thresholds to $${Math.round(projectedTotalMinor / 100).toLocaleString()}, exceeding your $${MONTHLY_TOTAL_SPENDING_CAP_HKD.toLocaleString()} cap by $${overBy}.`,
+      };
+    }
+
+    const prevEffective = existingCat.monthlyAlertMinor ?? defaultAlertMinor;
     const source: "suggestion" | "manual" = options?.source ?? "suggestion";
     const comment = resolveThresholdComment(options?.comment, null, source);
 
