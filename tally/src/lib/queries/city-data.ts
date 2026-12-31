@@ -34,9 +34,8 @@ export async function getCityData(settings: AppSettings) {
   ]);
   const zone = settings.timezone;
   const misc = INTO_MISC.map((n) => o.spendCategories.find((c) => c.name === n)).find(Boolean);
-  const alias = new Map(
-    o.spendCategories.filter((c) => misc && INTO_MISC.includes(c.name)).map((c) => [c.id, misc!.id]),
-  );
+  const alias = new Map<string, string>();
+  if (misc) for (const c of o.spendCategories) if (INTO_MISC.includes(c.name)) alias.set(c.id, misc.id);
   const spend = o.spendCategories.filter((c) => !alias.has(c.id) || c.id === misc?.id);
   const known = new Set(spend.map((c) => c.id));
 
@@ -56,28 +55,33 @@ export async function getCityData(settings: AppSettings) {
   const today = formatInZone(new Date(), "yyyy-MM-dd", zone);
   const first = records.reduce((min, r) => (r.day < min ? r.day : min), today).slice(0, 7);
   const months: MonthOption[] = [];
-  let [y, m] = today.slice(0, 7).split("-").map(Number);
-  for (;;) {
-    const key = `${y}-${String(m).padStart(2, "0")}`;
+  let year: number = Number(today.slice(0, 4));
+  let month: number = Number(today.slice(5, 7));
+  while (months.length < 120) {
+    const key: string = `${year}-${String(month).padStart(2, "0")}`;
     months.push({ key, label: monthLabel(key) });
-    if (key <= first || months.length >= 120) break;
-    if (--m === 0) [y, m] = [y - 1, 12];
+    if (key <= first) break;
+    month -= 1;
+    if (month === 0) {
+      year -= 1;
+      month = 12;
+    }
   }
 
   const categories = spend.map((c) => {
     const yearly = (YEARLY_BUDGETS[c.name] ?? 0) * 100;
     const fallback = yearly ? 0 : (c.monthlyAlertMinor ?? settings.alertThresholdMinor);
+    const limits: Record<string, number> = {};
+    for (const mo of months) {
+      const snapshot = o.monthlySnapshots.find((s) => s.monthKey === mo.key);
+      limits[mo.key] = yearly ? 0 : (snapshot?.categoryPacing.find((p) => p.categoryId === c.id)?.limitMinor ?? fallback);
+    }
     return {
       id: c.id,
       name: c.name,
       budget: fallback,
       yearly,
-      limits: Object.fromEntries(
-        months.map((mo) => {
-          const snapshot = o.monthlySnapshots.find((s) => s.monthKey === mo.key);
-          return [mo.key, yearly ? 0 : snapshot?.categoryPacing.find((p) => p.categoryId === c.id)?.limitMinor ?? fallback];
-        }),
-      ),
+      limits,
     };
   });
 
