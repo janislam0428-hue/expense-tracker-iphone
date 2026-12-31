@@ -15,7 +15,7 @@ export function Billboard({ period, top, total, currency }: { period: string; to
         ) : (
           <ol className="divide-y divide-white/10">
             {top.map((c, i) => {
-              const diff = c.limitMinor === null ? null : c.spentMinor - c.limitMinor;
+              const diff = !c.limitMinor ? null : c.spentMinor - c.limitMinor;
               return (
                 <li key={c.id} className="flex items-center gap-3 py-2">
                   <span className="w-4 text-[16px] text-white/50">{i + 1}</span>

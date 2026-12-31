@@ -15,11 +15,12 @@ const input = "h-9 w-24 rounded-lg border border-border bg-background px-2 text-
 const button = "h-9 rounded-full bg-foreground px-3 text-[12.5px] font-medium text-background disabled:opacity-40";
 
 export function Vault({
-  currency, monthLabel, cap, lines, paidWith, notes,
+  currency, monthLabel, cap, travel, lines, paidWith, notes,
 }: {
   currency: string;
   monthLabel: string;
   cap: number;
+  travel: { budget: number; spent: number; year: string };
   lines: Line[];
   paidWith: Array<{ name: string; spent: number }>;
   notes: Notes;
@@ -45,6 +46,18 @@ export function Vault({
           ))}
         </div>
       </section>
+
+      {travel.budget ? (
+        <section className={panel}>
+          <h2 className="text-[14px] font-medium">Travel · {travel.year}</h2>
+          <p className="text-[13px]">
+            {money(travel.spent)} of {money(travel.budget)} a year · {money(Math.abs(travel.budget - travel.spent))} {travel.spent > travel.budget ? "over" : "left"}
+          </p>
+          <span className="mt-2 block h-1.5 rounded-full bg-muted">
+            <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${Math.min(100, Math.max(0, (travel.spent / travel.budget) * 100))}%` }} />
+          </span>
+        </section>
+      ) : null}
 
       <section className={panel}>
         <h2 className="text-[14px] font-medium">Budgets</h2>

@@ -1,5 +1,7 @@
 "use client";
 
+import { YEARLY_BUDGETS } from "@/lib/reference/subcategories";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import {
@@ -349,7 +351,7 @@ export function DashboardExplorer({
             value={fmtMoney(activeMonthSnapshot.totalMinor, currency)}
             hint={`${activeMonthSnapshot.transactionCount} confirmed tx · ${
               activeMonthSnapshot.overallLimitMinor > 0
-                ? `${Math.round((activeMonthSnapshot.totalMinor / activeMonthSnapshot.overallLimitMinor) * 100)}% of ${fmtMoney(activeMonthSnapshot.overallLimitMinor, currency)} threshold`
+                ? `${Math.round((activeMonthSnapshot.categoryPacing.reduce((t, c) => t + (c.name in YEARLY_BUDGETS ? 0 : c.spentMinor), 0) / activeMonthSnapshot.overallLimitMinor) * 100)}% of ${fmtMoney(activeMonthSnapshot.overallLimitMinor, currency)} threshold`
                 : ""
             }`}
           />

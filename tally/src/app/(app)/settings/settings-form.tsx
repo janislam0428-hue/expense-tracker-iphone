@@ -234,7 +234,7 @@ export function SettingsForm(p: Props) {
               }`}
             >
               <span>
-                Combined monthly threshold across all categories:{" "}
+                Combined monthly threshold (travel is budgeted per year, HK$40,000):{" "}
                 <strong className="tabular font-semibold">
                   ${combinedMonthlyThreshold.toLocaleString("en-HK", { maximumFractionDigits: 0 })}
                 </strong>{" "}

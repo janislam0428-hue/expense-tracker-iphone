@@ -24,7 +24,15 @@ export default async function VaultPage() {
       currency={data.currency}
       monthLabel={month.label}
       cap={MONTHLY_TOTAL_SPENDING_CAP_HKD * 100}
+      travel={{
+        budget: data.categories.reduce((t, c) => t + c.yearly, 0),
+        spent: data.records
+          .filter((r) => r.day.startsWith(month.key.slice(0, 4)) && data.categories.some((c) => c.yearly && c.id === r.cat))
+          .reduce((t, r) => t + r.amount, 0),
+        year: month.key.slice(0, 4),
+      }}
       lines={data.categories
+        .filter((c) => !c.yearly)
         .map((c) => ({
           id: c.id,
           name: c.name,

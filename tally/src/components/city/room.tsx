@@ -13,7 +13,7 @@ const short = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
 
 export function Room({
-  motif, title, currency, today, subcategories, months, limits, records, initial,
+  motif, title, currency, today, subcategories, months, limits, yearly, records, initial,
 }: {
   motif: Motif;
   title: string;
@@ -22,6 +22,8 @@ export function Room({
   subcategories: Array<{ id: string; name: string }>;
   months: MonthOption[];
   limits: Record<string, number>;
+  /** Yearly budget in minor units, or 0 for a monthly one. */
+  yearly: number;
   records: CityRecord[];
   initial: string[];
 }) {
@@ -51,6 +53,8 @@ export function Room({
       };
     });
   const byDay = rows.reduce((t, r) => t + r.byDay, 0);
+  const year = months[0].key.slice(0, 4);
+  const yearSpent = sum(records.filter((r) => r.day.startsWith(year)));
   const used = budget > 0 ? Math.round((byDay / budget) * 100) : 0;
   const peak = Math.max(1, ...rows.flatMap((r) => [r.spent, r.budget]));
 
@@ -81,12 +85,21 @@ export function Room({
         <img src={`/city/${motif}-room.svg`} alt={`Me sitting inside the ${title}`} width={480} height={300} className="block w-full" />
         <div className="p-3 text-white">
           <p className="mb-2 text-[13px] text-[#ffd76a]">{title}</p>
+          {yearly ? (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {stat("Expense", money(total))}
+              {stat(`Budget for ${year}`, money(yearly))}
+              {stat(`Used in ${year}`, `${Math.round((yearSpent / yearly) * 100)}%`, yearSpent > yearly ? "text-[#ff8080]" : "text-[#9be7b0]")}
+              {stat(yearSpent > yearly ? "Over" : "Left", money(Math.abs(yearly - yearSpent)))}
+            </div>
+          ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {stat("Expense", money(total))}
             {stat("Budgeted", budget ? money(budget) : "—")}
             {stat(`Used by day ${day}`, budget ? `${used}%` : money(byDay), used > 100 ? "text-[#ff8080]" : "text-[#9be7b0]")}
             {stat(total > budget ? "Over" : "Left", budget ? money(Math.abs(budget - total)) : "—", budget && total > budget ? "text-[#ff8080]" : "")}
           </div>
+          )}
           <label className="mt-3 flex items-center gap-3 text-[12px] text-white/70">
             Day of month
             <input type="range" min={1} max={31} value={day} onChange={(e) => setDay(Number(e.target.value))} className="min-w-0 flex-1" />

@@ -33,6 +33,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/roo
       subcategories={subcategories}
       months={data.months}
       limits={category?.limits ?? {}}
+      yearly={category?.yearly ?? 0}
       records={category ? data.records.filter((r) => r.cat === category.id) : []}
       initial={initial.length ? initial : [data.months[0].key]}
     />

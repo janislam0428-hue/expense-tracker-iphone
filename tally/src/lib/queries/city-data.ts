@@ -1,3 +1,4 @@
+import { YEARLY_BUDGETS } from "@/lib/reference/subcategories";
 import { db } from "@/lib/db";
 import { demoScope, type AppSettings } from "@/lib/settings";
 import { getOverview } from "@/lib/queries/overview";
@@ -64,15 +65,17 @@ export async function getCityData(settings: AppSettings) {
   }
 
   const categories = spend.map((c) => {
-    const fallback = c.monthlyAlertMinor ?? settings.alertThresholdMinor;
+    const yearly = (YEARLY_BUDGETS[c.name] ?? 0) * 100;
+    const fallback = yearly ? 0 : (c.monthlyAlertMinor ?? settings.alertThresholdMinor);
     return {
       id: c.id,
       name: c.name,
       budget: fallback,
+      yearly,
       limits: Object.fromEntries(
         months.map((mo) => {
           const snapshot = o.monthlySnapshots.find((s) => s.monthKey === mo.key);
-          return [mo.key, snapshot?.categoryPacing.find((p) => p.categoryId === c.id)?.limitMinor ?? fallback];
+          return [mo.key, yearly ? 0 : snapshot?.categoryPacing.find((p) => p.categoryId === c.id)?.limitMinor ?? fallback];
         }),
       ),
     };
