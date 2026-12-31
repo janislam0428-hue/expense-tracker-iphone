@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // "Me": beret, long wavy hair, trench coat, no facial features, as in my reference art.
 export function AvatarShapes() {
   return (
@@ -22,10 +24,28 @@ export function AvatarShapes() {
   );
 }
 
-export function Avatar({ className }: { className?: string }) {
+export function Avatar({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="-22 -62 44 64" className={className} style={style} aria-hidden="true">
+      <AvatarShapes />
+    </svg>
+  );
+}
+
+/** Me from behind: hair, beret and coat, no face. */
+export function AvatarBack({ className }: { className?: string }) {
   return (
     <svg viewBox="-22 -62 44 64" className={className} aria-hidden="true">
-      <AvatarShapes />
+      <g stroke="#3a2a22" strokeWidth="0.9" strokeLinejoin="round">
+        <path d="M-5-6v6h4v-6M1-6v6h4v-6" fill="#7a5238" />
+        <path d="M-9-28Q0-32 9-28L10-18L14-5Q0-2-14-5L-10-18Z" fill="#e3c9a0" />
+        <path d="M-10-27Q-15-20-15-10L-11-9L-9-20M10-27Q15-20 15-10L11-9L9-20" fill="#e3c9a0" />
+        <path d="M-10-18Q0-16 10-18L10.4-15Q0-13-10.4-15Z" fill="#b8935f" />
+        <path d="M0-14V-4" fill="none" />
+        <path d="M0-55C-13-55-18-45-17-35C-16-30-21-26-17-22C-15-18-19-16-12-14C-8-13-6-17-3-16C0-14 2-14 4-16C7-18 9-13 13-14C19-16 15-19 17-22C21-26 16-30 17-35C18-45 13-55 0-55Z" fill="#3b2f2e" />
+        <path d="M-15-45C-16-58 12-62 16-49C18-42 8-42 0-44C-7-45-14-40-15-45Z" fill="#33292b" />
+        <path d="M5-57l2-3" fill="none" strokeWidth="1.6" />
+      </g>
     </svg>
   );
 }

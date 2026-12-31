@@ -2,22 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Motif } from "@/lib/city";
-import { Avatar } from "./avatar";
+import { AvatarBack } from "./avatar";
 
 /** Where each building's entrance is, as percentages of its picture. */
-const DOORS: Record<Motif, [number, number]> = {
-  coffee: [54, 65], bar: [53, 66], skincare: [38, 64], cosmetics: [38, 64], clothing: [38, 64],
-  mall: [38, 64], food: [39, 64], mtr: [44, 69], airport: [44, 69], groceries: [38, 64],
-  gathering: [43, 56], gift: [38, 64], bills: [38, 64], subscription: [38, 64], vault: [39, 64],
-};
-const DURATION_MS = 1500;
+const DURATION_MS = 1300;
 
 type Props = { href: string; motif: Motif; title: string; className?: string; children: ReactNode };
 
-/** A link that first shows "me" walking into the building. */
+/** A link that first zooms into the building, seen over my shoulder. */
 export function EnterLink({ href, motif, title, className, children }: Props) {
   const router = useRouter();
   const [entering, setEntering] = useState(false);
@@ -39,9 +34,6 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
     setEntering(true);
   }
 
-  const [x, y] = DOORS[motif];
-  const door = { "--door-x": `${x}%`, "--door-y": `${y}%` } as CSSProperties;
-
   return (
     <>
       <Link href={href} onClick={onClick} className={className}>
@@ -52,15 +44,12 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
             <button
               type="button"
               onClick={() => router.push(href)}
-              className="city-fade fixed inset-0 z-50 grid place-content-center gap-4 bg-black/80 p-4 text-white"
-              aria-label={`Entering ${title}. Tap to skip.`}
+              className="city-fade fixed inset-0 z-50 overflow-hidden bg-[#f4f4f5]"
+              aria-label={`Opening ${title}. Tap to skip.`}
             >
-              <span className="relative block w-[min(92vw,520px)] overflow-hidden rounded-2xl" style={door}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/city/${motif}.svg`} alt="" className="city-zoom block aspect-[4/3] w-full" />
-                <Avatar className="city-walk absolute h-[34%] -translate-x-1/2 -translate-y-full" />
-              </span>
-              <span className="text-center text-[15px] font-medium">Entering {title}…</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/city/${motif}.svg`} alt="" className="city-zoom absolute top-1/2 left-1/2 w-[min(100vw,640px)] -translate-x-1/2 -translate-y-1/2" />
+              <AvatarBack className="city-back absolute bottom-[8%] left-1/2 h-[30%] -translate-x-1/2" />
             </button>,
             document.body,
           )

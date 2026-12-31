@@ -122,12 +122,14 @@ class S:
               f'<text x="0" y="{size*0.2:.1f}" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="{size}" font-weight="700" letter-spacing="1" fill="{fg}">{text}</text></g>')
 
     # --- scenery ---
-    def ground(s, col, tile=True, size=104):
-        s.box(-size, -size, -12, 2 * size, 2 * size, 12, shade(col, -0.25), col)
+    def ground(s, col=None, tile=True, size=104):
+        """One modern floor for every lot: light grey slab with white-lined tiles."""
+        s.box(-size, -size, -10, 2 * size, 2 * size, 10, "#cfd2d7", "#eceef0")
         if tile:
-            for k in range(-size + 26, size, 26):
+            for k in range(-size + 52, size, 52):
                 for a, b in ((P(k, -size), P(k, size)), (P(-size, k), P(size, k))):
-                    s.path(f"M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}", stroke=shade(col, -0.12), w=0.7)
+                    s.path(f"M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}", stroke="#ffffff", w=1.6)
+
     def person(s, x, y, shirt, hair="#4a3128", z=0):
         a, b = P(x, y, z)
         s.ellipse(a, b, 6, 2.5, "#00000022", "none", 0)
@@ -180,8 +182,10 @@ class S:
             s.awning("R", 62, -60, 60, 46 if floors > 1 else 48, shade(awn, -0.1), n=11)
 
     def save(s, name):
-        open(f"public/city/{name}.svg", "w").write(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -40 453 340" width="1600" height="1200">' + "".join(s.o) + "</svg>")
+        # "<name>.svg" has its own sky; "<name>-lot.svg" is see-through, for the city map.
+        head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -40 453 340" width="1600" height="1200">'
+        for file, parts in ((name, s.o), (name + "-lot", s.o[1:])):
+            open(f"public/city/{file}.svg", "w").write(head + "".join(parts) + "</svg>")
 
 def coffee():
     """Chill industrial cafe: two floors, cut open, brick, black steel and plants."""
@@ -329,7 +333,7 @@ def mall():
     a, b = P(86, 40); bag(s, a, b, 18, "#ef7f8f")
     a, b = P(-44, 94); bag(s, a, b, 16, "#f4bf4f")
     for x, y, c in ((-14, 88, "#e4637c"), (24, 92, "#4f9274"), (88, 8, "#8a6fb5"), (80, 80, "#3f6fb0")): s.person(x, y, c)
-    s.sign("SHOPPING MALL", 66, 0, 104, "#33589a", "#fff6dd", 12)
+    s.sign("DAILY ESSENTIALS", 66, 0, 104, "#33589a", "#fff6dd", 12)
     s.save("mall")
 
 def food():
@@ -444,19 +448,13 @@ def gathering():
     s.sign("GATHERING", 22, -18, 98, "#5b4b85", "#fff6dd", 12)
     s.save("gathering")
 
-def gift():
-    s = S("#f9c4c0"); s.ground("#eda7a0"); s.shop("#5fb6bd", "#d9584f", 72, 1, "#e0574f")
-    a, b = P(0, 0, 84)
-    s.rect(a - 36, b - 44, 72, 50, "#f6c445", 4); s.rect(a - 41, b - 56, 82, 15, "#ffd86b", 4)
-    s.rect(a - 8, b - 56, 16, 62, "#d9433f", 1)
-    s.path(f"M{a} {b-56}q-38-36-42-10q8 16 42 10q34 6 42-10q-4-26-42 10", "#e4504a")
-    s.circle(a, b - 58, 8, "#c9342f")
-    for k in (-44, -18, 8, 34):
-        a, b = P(k, 66, 66); s.path(f"M{a} {b-6}l2 4 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z", "#ffe27a", w=0.7)
+def misc():
+    s = S("#e4e5e8"); s.ground(); s.shop("#b9bcc3", "#8b8e96", 72, 1, "#9a9da5")
+    s.cube(-30, -22, 84, 40, 40, 34, "#d5d7db"); s.cube(12, 6, 84, 28, 28, 20, "#eceef0"); s.cube(-24, -16, 118, 26, 26, 18, "#bfc2c8")
     s.board(94, 6)
-    for x, y, c in ((-48, 90, "#e4637c"), (24, 92, "#8a6fb5"), (58, 88, "#4f9274"), (90, 52, "#f2a33a")): s.person(x, y, c)
-    s.sign("GIFTS", 66, 0, 76, "#a8322c", "#fff6dd", 12)
-    s.save("gift")
+    for x, y, c in ((-48, 90, "#8b8e96"), (24, 92, "#6f7380"), (90, 52, "#a3a6ae")): s.person(x, y, c)
+    s.sign("MISC", 66, 0, 76, "#4a4c52", "#ffffff", 12)
+    s.save("misc")
 
 def bills():
     s = S("#fdf0c6"); s.ground("#dccfae")
@@ -485,14 +483,14 @@ def subscription():
     s.box(-44, 60, 40, 88, 20, 14, "#f6ead0", "#d9584f")
     for k in range(-40, 44, 10):
         a, b = P(k, 80, 43); s.circle(a, b, 2, "#ffd54a", INK, 0.5)
-    a, b = P(0, 0, 106)
-    s.rect(a - 36, b - 58, 72, 50, "#2f3544", 9); s.path(f"M{a-10} {b-46}l26 13-26 13Z", "#ffffff")
-    s.path(f"M{a-12} {b-58}l-10-9M{a+12} {b-58}l10-9", w=3); s.path(f"M{a} {b-8}v10M{a-18} {b+3}h36", w=4)
-    s.path(f"M{a+52} {b-20}v-34l16-5v32", w=3); s.ellipse(a + 47, b - 20, 6, 4.5, "#2f3544"); s.ellipse(a + 63, b - 27, 6, 4.5, "#2f3544")
+    for k, c in enumerate(("#d9584f", "#f2c14e", "#5fb6bd")):
+        s.cube(-38 + k * 4, -8 - k * 2, 112 + k * 11, 46, 32, 11, c)
+    a, b = P(30, -30, 128); s.path(f"M{a-26} {b}h52", w=6, stroke="#3f4a63")
+    for d, h in ((-24, 34), (-16, 26), (16, 26), (24, 34)): s.rect(a + d - 4, b - h / 2, 8, h, "#3f4a63", 3)
     for y in (-34, 30):
         s.right(62.5, y - 16, y + 16, 6, 40, "#c9503e"); s.right(63, y - 10, y + 10, 14, 32, "#ffd9a0", 0.6)
     for x, y, c in ((-42, 94, "#4f9274"), (4, 94, "#e4637c"), (34, 90, "#8a6fb5"), (90, 2, "#5b86c4")): s.person(x, y, c)
-    s.sign("STREAMING", 66, 0, 104, "#232a3d", "#fff6dd", 12)
+    s.sign("SUBS · GYM · BOOKS", 66, 0, 104, "#232a3d", "#fff6dd", 12)
     s.save("subscription")
 
 def vault():
@@ -520,5 +518,5 @@ def vault():
     s.save("vault")
 
 os.makedirs("public/city", exist_ok=True)
-for draw in (coffee, bar, skincare, cosmetics, clothing, mall, food, mtr, airport, groceries, gathering, gift, bills, subscription, vault):
+for draw in (coffee, bar, skincare, cosmetics, clothing, mall, food, mtr, airport, groceries, gathering, misc, bills, subscription, vault):
     draw()

@@ -16,13 +16,13 @@ export const LEGACY_CATEGORIES: Record<string, Classification> = {
   Utilities: { category: "Bills", subcategory: "Utilities" },
   "Phone & Internet": { category: "Bills" },
   Education: { category: OTHER_PERSONAL, subcategory: "Learning & development" },
-  "Gifts & Red Packets": { category: "Gift" },
+  "Gifts & Red Packets": { category: "Miscellaneous", subcategory: "Gift" },
   Travel: { category: "Travel Expense" },
 };
 
 const RENAME = {
   Dining: "Food", Shopping: OTHER_PERSONAL, Subscriptions: "Subscription",
-  Utilities: "Bills", "Gifts & Red Packets": "Gift", Travel: "Travel Expense",
+  Utilities: "Bills", "Gifts & Red Packets": "Miscellaneous", Travel: "Travel Expense",
 };
 const TRANSIT = new Set(["MTR", "Bus", "Minibus", "Ferry", "Tram"]);
 

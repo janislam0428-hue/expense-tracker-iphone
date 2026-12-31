@@ -15,9 +15,9 @@ export const CATEGORY_SEEDS: CategorySeed[] = [
   { name: "Food", color: "orange", ambiguous: true, children: ["Restaurant", "Fast food", "Food delivery", "Bakery", "Dessert"] },
   { name: "Gathering", color: "purple", ambiguous: true, children: ["Group meal", "Drinks & desserts", "Gathering activity"] },
   { name: "Groceries", color: "green", ambiguous: false, children: ["Supermarket", "Convenience store", "Wet market"] },
-  { name: "Gift", color: "red", ambiguous: true, children: ["Gift", "Red packet", "Birthday Dinner"] },
+  { name: "Miscellaneous", color: "gray", ambiguous: true, children: ["Gift", "Red packet", "Birthday Dinner", "Others"] },
   { name: "Bills", color: "yellow", ambiguous: false, children: ["Phone", "Internet", "Utilities", "Car", "Insurance"] },
-  { name: "Subscription", color: "gray", ambiguous: false, children: ["App", "AI", "Learning", "Streaming", "News", "Gym Membership"] },
+  { name: "Subscription", color: "gray", ambiguous: false, children: ["Subscriptions", "Gym", "Learning", "Reading"] },
   { name: "Coffee & Cafe", color: "brown", ambiguous: true, children: ["Coffee", "Cafe", "Cafe Hopping", "Cafe food / home coffee"] },
   { name: "Bar & Wine", color: "purple", ambiguous: true, children: ["Bar Hopping", "Wine"] },
   { name: "Skincare", color: "pink", ambiguous: true },
@@ -25,11 +25,8 @@ export const CATEGORY_SEEDS: CategorySeed[] = [
   { name: "Clothing", color: "green", ambiguous: true, children: ["Leisure clothing", "Work clothing"] },
   { name: "Other Personal Expense", color: "pink", ambiguous: true, children: ["Daily essentials", "Accessories", "Health & supplements", "Beauty treatments", "Leisure activities", "Learning & development", "Electronics", "Home"] },
   { name: "Travel Expense", color: "blue", ambiguous: true, children: ["Flights", "Accommodation", "Trip transport", "Trip meals", "Trip activities"] },
-  { name: "Transfers to People", color: "pink", ambiguous: true },
   { name: "Money Received", color: "green", ambiguous: false },
   { name: "Top ups & Transfers", color: "gray", ambiguous: false },
-  { name: "Fees & Charges", color: "gray", ambiguous: false },
-  { name: "Other", color: "gray", ambiguous: true },
 ];
 
 export type PurposeSeed = { name: string; color: TagColor; shortcutKey: string };

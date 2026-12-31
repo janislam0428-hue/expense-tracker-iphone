@@ -1,6 +1,7 @@
 import "server-only";
 import { remapCategory } from "@/lib/reference/remap";
 import { splitPersonalExpense } from "@/lib/reference/split-categories";
+import { tidyLifeCategories } from "@/lib/reference/life-categories";
 import { createClient } from "@libsql/client";
 import { db } from "./db";
 import { cleanEnv } from "./db-client";
@@ -614,6 +615,16 @@ async function runCategorySplit(): Promise<void> {
   await db.alertRule.create({ data: { scope: "data_repair", strategy: SPLIT_MARKER, enabled: false, params: "{}" } });
 }
 
+const LIFE_MARKER = "life-2026-12-31";
+
+async function runLifeCategories(): Promise<void> {
+  if (process.env.VERCEL_ENV === "preview") return;
+  const done = await db.alertRule.findFirst({ where: { scope: "data_repair", strategy: LIFE_MARKER }, select: { id: true } });
+  if (done) return;
+  await tidyLifeCategories(db);
+  await db.alertRule.create({ data: { scope: "data_repair", strategy: LIFE_MARKER, enabled: false, params: "{}" } });
+}
+
 async function runInit(): Promise<void> {
   let existing = null;
   try {
@@ -627,6 +638,7 @@ async function runInit(): Promise<void> {
 
   if (existing) {
     await runCategorySplit();
+    await runLifeCategories();
 
     // Heavy repair runs once per data version (marker row), not on every cold start.
     const marked = await db.alertRule.findFirst({

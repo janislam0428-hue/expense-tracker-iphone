@@ -180,16 +180,19 @@
   }
 }
 
-/* City: walking into a building. The zoom waits until she reaches the door. */
+/* City: zoom into a building, seen from behind me. */
 .city-fade { animation: city-fade 0.2s ease-out both; }
-.city-zoom { transform-origin: var(--door-x) var(--door-y); animation: city-zoom 0.65s 0.85s ease-in forwards; }
-.city-walk { left: 50%; top: 100%; animation: city-walk 1.25s ease-in-out forwards; }
+.city-zoom { animation: city-zoom 1.3s ease-in forwards; }
+.city-back { animation: city-back 1.3s ease-in forwards; }
 @keyframes city-fade { from { opacity: 0; } }
-@keyframes city-zoom { to { transform: scale(3.2); opacity: 0.25; } }
-@keyframes city-walk {
-  0% { left: 50%; top: 104%; margin-top: 0; scale: 1; opacity: 1; }
-  20%, 60% { margin-top: -6px; }
-  40%, 80% { margin-top: 0; }
-  75% { opacity: 1; }
-  100% { left: var(--door-x); top: var(--door-y); scale: 0.55; opacity: 0; }
-}
+@keyframes city-zoom { to { scale: 2.6; } }
+@keyframes city-back { to { scale: 0.6; translate: 0 -30%; } }
+
+/* City map: buses on the streets and a plane overhead. */
+.map-bus { position: absolute; width: 62px; height: 30px; border-radius: 8px; border: 2px solid #2a1c1c; transform: skewY(30deg);
+  background: linear-gradient(#e0483f 0 18%, #dff1ff 18% 48%, #e0483f 48%); animation: map-bus 26s linear infinite; }
+.map-bus-late { animation-delay: -13s; background: linear-gradient(#f2b533 0 18%, #dff1ff 18% 48%, #f2b533 48%); }
+.map-plane { position: absolute; top: 40px; left: -80px; font-size: 64px; z-index: 30; pointer-events: none; animation: map-plane 18s linear infinite; }
+@keyframes map-bus { to { translate: 1300px 750px; } }
+@keyframes map-plane { to { translate: 1900px 0; } }
+@media (prefers-reduced-motion: reduce) { .map-bus, .map-plane { animation: none; display: none; } }
