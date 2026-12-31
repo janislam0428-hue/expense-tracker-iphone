@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "Tally", statusBarStyle: "black-translucent" },
   icons: {
-    icon: "/icon-192.png",
-    apple: "/apple-touch-icon.png",
+    icon: "/icon-192-v2.png",
+    apple: "/apple-touch-icon-v2.png",
   },
 };
 
