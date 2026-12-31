@@ -1,4 +1,4 @@
-// "Me": beret, long wavy hair, trench coat and big eyes, matching the city artwork.
+// "Me": beret, long wavy hair, trench coat, no facial features, as in my reference art.
 export function AvatarShapes() {
   return (
     <g stroke="#3a2a22" strokeWidth="0.9" strokeLinejoin="round">
@@ -18,15 +18,6 @@ export function AvatarShapes() {
       <path d="M-12-35C-13-49 11-51 12-36C7-38 3-42 2-46C-1-40-6-37-12-35Z" fill="#3b2f2e" />
       <path d="M-15-47C-15-58 12-62 16-50C18-44 12-44 4-47C-4-49-14-42-15-47Z" fill="#33292b" />
       <path d="M5-57l2-3" fill="none" strokeWidth="1.6" />
-      <g stroke="none">
-        <ellipse cx="-4.8" cy="-33" rx="2.7" ry="3.3" fill="#2a1a14" />
-        <ellipse cx="4.8" cy="-33" rx="2.7" ry="3.3" fill="#2a1a14" />
-        <circle cx="-3.9" cy="-34.3" r="1.1" fill="#fff" />
-        <circle cx="5.7" cy="-34.3" r="1.1" fill="#fff" />
-        <circle cx="-8" cy="-29" r="1.7" fill="#f2a9a0" />
-        <circle cx="8" cy="-29" r="1.7" fill="#f2a9a0" />
-      </g>
-      <path d="M-2-28Q0-26.3 2-28" fill="none" />
     </g>
   );
 }

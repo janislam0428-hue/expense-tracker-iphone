@@ -9,9 +9,9 @@ import { Avatar } from "./avatar";
 
 /** Where each building's entrance is, as percentages of its picture. */
 const DOORS: Record<Motif, [number, number]> = {
-  coffee: [50, 66], bar: [52, 62], skincare: [50, 66], cosmetics: [50, 66], clothing: [50, 68],
-  mall: [49, 70], food: [46, 68], mtr: [40, 60], airport: [46, 60], groceries: [52, 68],
-  gathering: [50, 68], gift: [52, 70], bills: [46, 68], subscription: [46, 70], vault: [46, 70],
+  coffee: [38, 64], bar: [37, 65], skincare: [38, 64], cosmetics: [38, 64], clothing: [38, 64],
+  mall: [38, 64], food: [39, 64], mtr: [44, 69], airport: [44, 69], groceries: [38, 64],
+  gathering: [43, 56], gift: [38, 64], bills: [38, 64], subscription: [38, 64], vault: [39, 64],
 };
 const DURATION_MS = 1500;
 
@@ -57,7 +57,7 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
             >
               <span className="relative block w-[min(92vw,520px)] overflow-hidden rounded-2xl" style={door}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/city/${motif}.webp`} alt="" className="city-zoom block aspect-[4/3] w-full" />
+                <img src={`/city/${motif}.svg`} alt="" className="city-zoom block aspect-[4/3] w-full" />
                 <Avatar className="city-walk absolute h-[34%] -translate-x-1/2 -translate-y-full" />
               </span>
               <span className="text-center text-[15px] font-medium">Entering {title}…</span>
