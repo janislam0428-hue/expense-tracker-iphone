@@ -62,6 +62,65 @@ class S:
             (x1, y1), (x2, y2) = q[3], q[2]
             s.path(f"M{x1:.1f} {y1:.1f}Q{(x1+x2)/2:.1f} {(y1+y2)/2+8:.1f} {x2:.1f} {y2:.1f}Z", fill=col, w=0.8)
 
+    # --- detail pieces ---
+    def defs(s, m): s.o.insert(0, f"<defs>{m}</defs>")
+    def glow(s, x, y, rx, ry, col="#ffbf66", a=0.55):
+        i = "g%d" % len(s.o)
+        s.raw(f'<radialGradient id="{i}"><stop offset="0" stop-color="{col}" stop-opacity="{a}"/><stop offset="1" stop-color="{col}" stop-opacity="0"/></radialGradient>'
+              f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx}" ry="{ry}" fill="url(#{i})"/>')
+    def cube(s, x, y, z, dx, dy, dz, col):  # box with soft thin edges for furniture
+        n = len(s.o); s.box(x, y, z, dx, dy, dz, col)
+        s.o[n:] = [m.replace(f'stroke="{INK}" stroke-width="1.1"', 'stroke="#1a100c" stroke-width="0.5"') for m in s.o[n:]]
+    def plant(s, x, y, z=0, k=1.0):
+        a, b = P(x, y, z)
+        s.cube(x - 3.5, y - 3.5, z, 7, 7, 8 * k, "#8a5236")
+        s.path(f"M{a:.1f} {b-8*k:.1f}v{-10*k}", stroke="#5b3d24", w=1.4)
+        for i, (dx, dy) in enumerate(((-7, -16), (6, -15), (-3, -24), (5, -26), (0, -19), (-8, -23), (8, -21), (1, -31))):
+            s.ellipse(a + dx * k, b + dy * k, 5.2 * k, 3.2 * k, ("#4f7a3c", "#6d9a4a", "#3c6232")[i % 3], "none", 0)
+    def chair(s, x, y, col, back):
+        s.cube(x, y, 6, 9, 9, 3, col)
+        for dx, dy in ((1, 1), (8, 8), (1, 8), (8, 1)):
+            a, b = P(x + dx, y + dy); s.path(f"M{a:.1f} {b:.1f}v-6", stroke="#171211", w=1)
+        if back == "x": s.cube(x, y, 9, 2, 9, 10, col)
+        else: s.cube(x, y, 9, 9, 2, 10, col)
+    def dining(s, x, y, z=0, wood="#c48a50", seat="#4a3a33"):
+        n = len(s.o)
+        s.chair(x - 11, y + 3, seat, "x")
+        a, b = P(x + 9, y + 9); s.path(f"M{a:.1f} {b:.1f}v-13", stroke="#171211", w=2.2)
+        s.cube(x, y, 13, 19, 19, 2.5, wood)
+        s.chair(x + 22, y + 5, seat, "x")
+        if z: s.o[n:] = [f'<g transform="translate(0 {-z})">' + "".join(s.o[n:]) + "</g>"]
+    def sofa(s, x, y, dx, dy, col, z=0, back="y"):
+        s.cube(x, y, z, dx, dy, 9, col)
+        if back == "y": s.cube(x, y, z + 9, dx, 5, 11, col)
+        else: s.cube(x, y, z + 9, 5, dy, 11, col)
+    def stool(s, x, y, col="#d9a066"):
+        a, b = P(x, y)
+        s.path(f"M{a-4:.1f} {b:.1f}L{a-2:.1f} {b-13:.1f}M{a+4:.1f} {b:.1f}L{a+2:.1f} {b-13:.1f}M{a-3:.1f} {b-5:.1f}h6", stroke="#141012", w=1.2)
+        s.ellipse(a, b - 14, 5.5, 3, col, "#141012", 0.6)
+    def pendant(s, x, y, top, drop, col="#1d1a1c"):
+        a, b = P(x, y, top)
+        s.path(f"M{a:.1f} {b:.1f}v{drop}", stroke="#15100e", w=0.8)
+        s.glow(a, b + drop + 8, 17, 14, a=0.75)
+        s.path(f"M{a-6:.1f} {b+drop+5:.1f}q6-11 12 0Z", col, "#000", 0.5)
+        s.circle(a, b + drop + 6, 2, "#fff0c0", "none", 0)
+    def bricks(s, face, at, a, b, z0, z1, col="#6e2f22"):
+        f, q = (s.left, lambda u, z: P(u, at, z)) if face == "L" else (s.right, lambda u, z: P(at, u, z))
+        f(at, a, b, z0, z1, col, 0.8)
+        for r, z in enumerate(range(int(z0), int(z1), 6)):
+            u = a + (r % 2) * 7
+            while u < b:
+                w = min(13, b - u)
+                c = shade(col, (0.14, -0.06, 0.05, -0.14)[int(u * 3 + r * 5) % 4])
+                pts = [q(u, z + .6), q(u + w - 1, z + .6), q(u + w - 1, min(z + 5.4, z1)), q(u, min(z + 5.4, z1))]
+                s.poly(pts, c, "none", 0)
+                u += 13
+    def sign(s, text, y, x, z, bg="#2f2a33", fg="#ffffff", size=12):
+        """A name board facing front-left, so every building reads at a glance."""
+        a, b = P(x, y, z); w = len(text) * size * 0.68 + 14
+        s.raw(f'<g transform="matrix({C:.3f} 0.5 0 1 {a:.1f} {b:.1f})"><rect x="{-w/2:.1f}" y="{-size:.1f}" width="{w:.1f}" height="{size*1.6:.1f}" rx="2" fill="{bg}" stroke="#1d1512" stroke-width="1"/>'
+              f'<text x="0" y="{size*0.2:.1f}" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="{size}" font-weight="700" letter-spacing="1" fill="{fg}">{text}</text></g>')
+
     # --- scenery ---
     def ground(s, col, tile=True, size=104):
         s.box(-size, -size, -12, 2 * size, 2 * size, 12, shade(col, -0.25), col)
@@ -125,41 +184,100 @@ class S:
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -40 453 340" width="1600" height="1200">' + "".join(s.o) + "</svg>")
 
 def coffee():
-    s = S("#fbecd2"); s.ground("#c98f6c"); s.shop("#dca377", "#8d5a43", 84, 2, "#b5654a")
-    a, b = P(0, 0, 96)
-    s.ellipse(a, b, 44, 17, "#f3e3d3"); s.ellipse(a, b - 3, 33, 12, "#fffaf2")
-    s.path(f"M{a-24} {b-36}q0 34 24 34t24-34Z", "#fffaf2"); s.path(f"M{a+23} {b-30}q18 0 10 13q-5 7-14 6", w=4, stroke="#efe2d4")
-    s.ellipse(a, b - 36, 24, 9, "#fffaf2"); s.ellipse(a, b - 36, 19, 6.5, "#7b4527")
-    for dx in (-9, 3, 13):
-        s.path(f"M{a+dx} {b-48}q-7-8 0-15t0-15", stroke="#fff", w=3)
-    for x, y in ((-40, 90), (8, 94), (90, 30), (92, -24)): s.table(x, y)
-    s.board(52, 92); s.person(-72, 86, "#7fa8c9"); s.person(78, 72, "#d9705f"); s.lamp(96, -70)
+    """Chill industrial cafe: two floors, cut open, brick, black steel and plants."""
+    s = S("#f1e3cf"); s.ground("#9b948c")
+    W, H = 72, 112
+    steel = "#26211f"
+    # back walls
+    s.right(-W, -W, W, 0, H, "#8d857d"); s.bricks("L", -W, -W, W, 0, H, "#9a4a32")
+    for y in range(-W, W + 1, 36): s.right(-W, y - 1, y + 1, 0, H, steel, 0)
+    for y0 in (-62, -26, 10):
+        s.right(-W, y0, y0 + 30, 66, 100, "#cfe6ee", 1.6)
+        s.right(-W, y0 + 14, y0 + 16, 66, 100, steel, 0); s.right(-W, y0, y0 + 30, 82, 84, steel, 0)
+    s.cube(-W, -W, H, 4, 2 * W, 4, steel); s.cube(-W, -W, H, 2 * W, 4, 4, steel)
+    # framed prints and bookshelf upstairs
+    for x, z, w, h in ((-6, 82, 16, 20), (14, 90, 14, 14), (32, 80, 18, 24), (54, 88, 12, 16)):
+        s.left(-W, x, x + w, z, z + h, "#f4ead8", 1.6); s.left(-W, x + 3, x + w - 3, z + 3, z + h - 6, "#8c7a66", 0)
+    for r in range(4):
+        z = 62 + r * 11
+        for i in range(12):
+            u = -66 + i * 3.6
+            s.left(-W, u, u + 3, z, z + 6 + (i * 7 + r) % 3, ("#c9503e", "#e7b34a", "#4f7a6c", "#e8ded0")[(i + r * 3) % 4], 0.3)
+        s.left(-W, -68, -22, z - 2, z, "#c48a50", 0.4)
+    # downstairs counter with espresso machine
+    s.left(-W, -62, 6, 6, 40, "#2e2b2c"); s.sign("COFFEE", -W, -28, 30, "#2e2b2c", "#f6e7c8", 9)
+    s.cube(-58, -46, 0, 62, 16, 20, "#b9803f"); s.cube(-60, -48, 20, 66, 20, 3, "#3a332f")
+    s.cube(-48, -44, 23, 18, 10, 13, "#c9ccd0"); s.cube(-22, -42, 23, 8, 8, 9, "#2a2526")
+    for x in (-48, -28, -8): s.stool(x, -18)
+    s.person(-16, -52, "#3f5a4c")
+    # mezzanine
+    s.cube(-W, -W, 52, 2 * W, 58, 5, "#c79a6a")
+    for x in (-18, 34, 68):
+        a, b = P(x, -16); s.path(f"M{a:.1f} {b:.1f}v-52", stroke=steel, w=2.4)
+    s.sofa(-14, -66, 66, 16, "#c97e45", 57)
+    for x in (-58, -4, 38): s.dining(x, -46, 57)
+    s.plant(-66, -20, 57, .9); s.plant(60, -26, 57, .9); s.plant(20, -52, 57, .8)
+    for x in range(-W, W + 1, 18):
+        a, b = P(x, -14, 57); s.path(f"M{a:.1f} {b:.1f}v-13", stroke=steel, w=1.3)
+    a, b = P(-W, -14, 70); c, d = P(W, -14, 70); s.path(f"M{a:.1f} {b:.1f}L{c:.1f} {d:.1f}", stroke=steel, w=2)
+    for x in (-40, 0, 40): s.pendant(x, -16, 52, 7)
+    for x in (-30, 30): s.pendant(x, -50, 112, 14)
+    # ground floor terrace
+    s.glow(200, 186, 110, 46, a=0.45)
+    s.sofa(-66, -2, 15, 48, "#c97e45", 0, "x")
+    s.dining(-42, 4); s.dining(14, -2); s.dining(-30, 42); s.dining(26, 38)
+    s.plant(54, -60, 0, 1.2); s.plant(62, -6, 0, 1.1); s.plant(-66, 60, 0, 1.3); s.plant(-2, 24)
+    s.person(-4, 14, "#7fa8c9"); s.person(46, 16, "#d9705f", "#2d1d2a")
+    # black steel entrance
+    for y in (30, 70): s.cube(70, y, 0, 3, 3, 56, steel)
+    s.cube(70, 30, 56, 3, 43, 12, steel)
+    s.plant(76, 82, 0, 1.2); s.plant(10, 76); s.plant(-40, 78)
+    s.sign("CAFE", 86, 40, 14, steel, "#ffe2a8", 13)
     s.save("coffee")
 
 def bar():
-    s = S("#2b2649"); s.ground("#564777")
-    s.box(-62, -62, 0, 124, 124, 66, "#5a3f7d")
-    s.left(62, -56, 56, 6, 46, "#ffc66e"); s.right(62, -56, 56, 6, 46, "#e7a259")
-    for k in range(-48, 56, 13):
-        for face in "LR":
-            a, b = P(k, 62, 22) if face == "L" else P(62, k, 22)
-            s.rect(a - 2.5, b - 10, 5, 12, ("#7fd8c4", "#ff7f9b", "#ffe27a")[k % 3], 1.5)
-    s.box(-58, 66, 0, 116, 12, 18, "#8a4f3d"); s.box(66, -58, 0, 12, 116, 18, "#8a4f3d")
-    for k in (-40, -12, 16, 44):
-        for x, y in ((k, 92), (92, k)):
-            a, b = P(x, y); s.path(f"M{a} {b}v-11", w=2); s.ellipse(a, b - 12, 6, 3, "#d0704c")
-    s.box(-68, -68, 66, 136, 136, 8, "#43336b")
-    s.left(68, -62, 62, 74, 90, "#8fd8ff33"); s.right(68, -62, 62, 74, 90, "#8fd8ff22")
-    for x, y in ((-30, 36), (36, -28), (34, 34)):
-        a, b = P(x, y, 74); s.path(f"M{a} {b}v-10", w=2); s.ellipse(a, b - 11, 11, 5, "#d98a5c")
-    a, b = P(-14, -14, 74)
-    s.path(f"M{a} {b}v-30M{a-16} {b}h32", stroke="#a7f1e6", w=4)
-    s.path(f"M{a-34} {b-66}h68L{a} {b-30}Z", "#a7f1e655", "#a7f1e6", 2.5)
-    s.path(f"M{a-26} {b-58}h52L{a} {b-31}Z", "#ff6f9c", "none")
-    s.circle(a + 30, b - 68, 12, "#ffb35c"); s.path(f"M{a-8} {b-50}L{a-30} {b-86}", stroke="#ff9ac1", w=3)
-    a, b = P(62, 10, 64)
-    s.path(f"M{a+4} {b+2}l24-12l-10 18v14M{a+10} {b+26}l12-6", stroke="#ff6fd8", w=3)
-    s.person(84, 74, "#59b4c9"); s.person(-66, 92, "#e66f8a", "#2d1d2a"); s.lamp(-94, 60)
+    """Dark modern bar: back-lit bottle wall, marble counter, neon and booths."""
+    s = S("#121017"); s.ground("#2a262f")
+    W, H = 72, 112
+    gold, black = "#d8a24a", "#17141b"
+    s.right(-W, -W, W, 0, H, "#211d27"); s.left(-W, -W, W, 0, H, "#2b2632")
+    for y in range(-66, 72, 9): s.right(-W, y, y + 3.5, 0, H, "#4a3328", 0)
+    # lit bottle shelves
+    s.left(-W, -62, 34, 18, 98, "#3a2410", 1.4)
+    a, b = P(-14, -W, 58); s.glow(a, b, 62, 52, "#ffab3d", .7)
+    for r in range(4):
+        z = 22 + r * 19
+        s.left(-W, -60, 32, z, z + 1.6, "#ffd58a", 0)
+        for i in range(15):
+            a, b = P(-57 + i * 6, -W + 2, z + 2)
+            c = ("#e8a13c", "#7fc9b5", "#c4455f", "#eadfc6", "#8a5cc0")[(i * 3 + r) % 5]
+            h = 8 + (i + r * 2) % 4
+            s.rect(a - 2, b - h, 4, h, c, 1.2, "none", 0); s.rect(a - .8, b - h - 4, 1.6, 4, c, 0, "none", 0)
+    a, b = P(52, -W, 80); s.glow(a, b, 34, 30, "#ff4fd0", .7)
+    s.sign("BAR", -W, 52, 76, "#1a1420", "#ff8be4", 18)
+    a, b = P(52, -W, 52)
+    s.path(f"M{a-11:.1f} {b-16:.1f}h22L{a:.1f} {b-3:.1f}ZM{a:.1f} {b-3:.1f}v12M{a-7:.1f} {b+9:.1f}h14", stroke="#6ff0ff", w=2)
+    s.cube(-W, -W, H, 4, 2 * W, 4, black); s.cube(-W, -W, H, 2 * W, 4, 4, black)
+    s.person(-24, -54, "#f1ece4"); s.person(12, -54, "#f1ece4", "#1d1418")
+    # counter
+    s.cube(-58, -40, 0, 100, 18, 26, "#2f2a35")
+    s.left(-22, -56, 40, 3, 5, "#ffb347", 0)
+    for x in range(-48, 40, 12): s.left(-22, x, x + 1.2, 6, 25, gold, 0)
+    s.cube(-61, -43, 26, 106, 24, 3.5, "#e6e1da")
+    for x in (-40, -8, 22): 
+        a, b = P(x, -28, 30); s.path(f"M{a-3.5:.1f} {b-9:.1f}h7L{a:.1f} {b-4:.1f}ZM{a:.1f} {b-4:.1f}v4", "#ff6f9c", "#cfefff", .9)
+    for x in (-50, -30, -10, 10, 30): s.stool(x, -8, gold)
+    for x in (-38, -6, 26): s.pendant(x, -30, 112, 40, gold)
+    s.person(0, -4, "#b2304f", "#1d1418")
+    # booths and low tables
+    s.glow(200, 205, 100, 40, "#b04cff", .35)
+    s.sofa(-68, 4, 16, 58, "#6d2138", 0, "x"); s.dining(-40, 22, 0, "#3b3440", "#8a2c47")
+    s.dining(20, 30, 0, "#3b3440", "#8a2c47"); s.dining(30, -8, 0, "#3b3440", "#8a2c47")
+    s.plant(60, -60, 0, 1.2); s.plant(-60, 74, 0, 1.2)
+    s.person(16, 50, "#59b4c9"); s.person(56, 16, "#e3c9a0", "#2d1d2a")
+    # entrance
+    for y in (38, 72): s.cube(72, y, 0, 3, 3, 52, black)
+    s.cube(72, 38, 52, 3, 37, 8, gold)
     s.save("bar")
 
 def bottle(s, x, y, w, h, col, cap):
@@ -173,7 +291,7 @@ def skincare():
     s.rect(a - 52, b - 14, 28, 24, "#bfe6ef", 6); s.rect(a - 54, b - 22, 32, 10, "#fff", 4)
     a, b = P(80, -40); bottle(s, a, b, 18, 40, "#fff0f3", "#e68aa3")
     a, b = P(-44, 90); s.rect(a - 14, b - 14, 28, 14, "#fff", 7); s.ellipse(a, b - 14, 14, 5, "#f7b7c6")
-    s.person(24, 88, "#8ac3b4"); s.person(60, 84, "#f08fa6", "#6b4030"); s.save("skincare")
+    s.person(24, 88, "#8ac3b4"); s.person(60, 84, "#f08fa6", "#6b4030"); s.sign("SKINCARE", 66, 0, 76, "#b9466a", "#fff6dd", 12); s.save("skincare")
 
 def cosmetics():
     s = S("#fbd9e3"); s.ground("#f3c2cf"); s.shop("#ee9fb6", "#d96b8d", 72, 1, "#e3718f")
@@ -184,7 +302,7 @@ def cosmetics():
     s.rect(a - 42, b - 24, 11, 30, "#2f242b", 2); s.path(f"M{a-41} {b-24}l4-16l5 16Z", "#c2264c")
     a, b = P(-46, 94); s.ellipse(a, b - 20, 20, 21, "#2f242b"); s.ellipse(a, b - 20, 15, 16, "#dcebf5")
     s.path(f"M{a-8} {b-24}l10-8", stroke="#fff", w=3); s.ellipse(a, b + 2, 18, 8, "#f7a6b8")
-    s.board(92, 8); s.person(26, 90, "#8a6fb5", "#2f2026"); s.person(80, 58, "#f4a15d"); s.save("cosmetics")
+    s.board(92, 8); s.person(26, 90, "#8a6fb5", "#2f2026"); s.person(80, 58, "#f4a15d"); s.sign("COSMETICS", 66, 0, 76, "#8e2246", "#fff6dd", 12); s.save("cosmetics")
 
 def clothing():
     s = S("#ddf1e2"); s.ground("#cfe3d3"); s.shop("#8fc9b4", "#5da58c", 72, 1, None)
@@ -196,7 +314,7 @@ def clothing():
         s.path(f"M{x} {y}l-4 8h3v18h9v-18h3Z", c, w=0.8)
     for x, y, c in ((94, 14, "#6f9fd0"), (94, -22, "#e98aa0")):
         a, b = P(x, y); s.path(f"M{a} {b}v-14", w=2); s.path(f"M{a-10} {b-12}l5-22h10l5 22Z", c); s.circle(a, b - 38, 4, "#e9d3bd")
-    s.person(30, 90, "#f08a4b"); s.person(78, 56, "#c9698b", "#2f2026"); s.save("clothing")
+    s.person(30, 90, "#f08a4b"); s.person(78, 56, "#c9698b", "#2f2026"); s.sign("CLOTHING", 66, 0, 76, "#2f6b57", "#fff6dd", 12); s.save("clothing")
 
 def bag(s, a, b, w, col):
     s.path(f"M{a-w*0.22} {b-w}v-{w*0.18}a{w*0.22} {w*0.22} 0 0 1 {w*0.44} 0v{w*0.18}", w=2.4)
@@ -211,6 +329,7 @@ def mall():
     a, b = P(86, 40); bag(s, a, b, 18, "#ef7f8f")
     a, b = P(-44, 94); bag(s, a, b, 16, "#f4bf4f")
     for x, y, c in ((-14, 88, "#e4637c"), (24, 92, "#4f9274"), (88, 8, "#8a6fb5"), (80, 80, "#3f6fb0")): s.person(x, y, c)
+    s.sign("SHOPPING MALL", 66, 0, 104, "#33589a", "#fff6dd", 12)
     s.save("mall")
 
 def food():
@@ -234,7 +353,7 @@ def food():
         a, b = P(x, y, 42); s.path(f"M{a} {b-13}v-6"); s.ellipse(a, b, 9, 12, "#ef6a3f"); s.path(f"M{a-8} {b-4}h16M{a-8} {b+4}h16", stroke="#ffd28a", w=1)
     for x, y, c in ((-34, 90, "#5b86c4"), (2, 92, "#7fb069"), (90, 24, "#e4637c"), (90, -18, "#8a6fb5")):
         s.table(x, y); s.person(x - 4, y - 4, c)
-    s.board(-86, 82); s.save("food")
+    s.board(-86, 82); s.sign("FOOD COURT", 66, 0, 72, "#8c2f20", "#fff6dd", 12); s.save("food")
 
 def mtr():
     s = S("#d9eff3"); s.ground("#c9d3d9", False)
@@ -264,6 +383,7 @@ def mtr():
     s.right(98, 36, 74, 30, 50, "#4d6b8a"); s.right(98, 30, 80, 14, 24, "#d9434b", 0.6)
     for y in (42, 68):
         a, b = P(98, y, 19); s.circle(a, b, 3, "#fff2b0")
+    s.sign("MTR", -44, -20, 92, "#c5232f", "#fff6dd", 18)
     s.save("mtr")
 
 def airport():
@@ -287,6 +407,7 @@ def airport():
     s.ellipse(264, 180, 22, 10, "#cfd8e2"); s.ellipse(244, 184, 4, 8, "#35597a")
     for x, y in ((128, 230), (226, 214)):
         s.path(f"M{x} {y-12}v12", w=3); s.circle(x, y + 3, 6, "#30303a")
+    s.sign("TRAVEL", -32, -28, 40, "#1f5d8c", "#fff6dd", 12)
     s.save("airport")
 
 def crate(s, x, y, fruit):
@@ -304,7 +425,7 @@ def groceries():
     s.path(f"M{a-36} {b-24}h72l-12 30h-48Z", "#c98b4b"); s.path(f"M{a-32} {b-14}h64M{a-28} {b-4}h56", w=1)
     for i, x in enumerate((-60, -26, 12)): crate(s, x, 76, ("#e4572e", "#f08a3c", "#7fb04a")[i])
     for i, y in enumerate((-56, -18, 24)): crate(s, 74, y, ("#f6c445", "#b0518f", "#e4572e")[i])
-    s.person(56, 90, "#5b86c4"); s.person(-82, 90, "#e4637c"); s.save("groceries")
+    s.person(56, 90, "#5b86c4"); s.person(-82, 90, "#e4637c"); s.sign("GROCERIES", 66, 0, 74, "#3c6b24", "#fff6dd", 12); s.save("groceries")
 
 def gathering():
     s = S("#e6dcf6"); s.ground("#d4cfdc")
@@ -320,6 +441,7 @@ def gathering():
     s.tree(-86, 80); s.tree(84, -84)
     for x, y, c in ((0, 62, "#e4637c"), (20, 84, "#4f9274"), (-30, 76, "#5b86c4"), (78, 24, "#f2a33a"), (88, 70, "#8a6fb5"), (62, 0, "#c9503e"), (50, 92, "#3f6fb0")):
         s.person(x, y, c)
+    s.sign("GATHERING", 22, -18, 98, "#5b4b85", "#fff6dd", 12)
     s.save("gathering")
 
 def gift():
@@ -333,6 +455,7 @@ def gift():
         a, b = P(k, 66, 66); s.path(f"M{a} {b-6}l2 4 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z", "#ffe27a", w=0.7)
     s.board(94, 6)
     for x, y, c in ((-48, 90, "#e4637c"), (24, 92, "#8a6fb5"), (58, 88, "#4f9274"), (90, 52, "#f2a33a")): s.person(x, y, c)
+    s.sign("GIFTS", 66, 0, 76, "#a8322c", "#fff6dd", 12)
     s.save("gift")
 
 def bills():
@@ -351,7 +474,10 @@ def bills():
     a, b = P(88, -46); s.rect(a - 10, b - 36, 20, 36, "#d9433f", 9); s.rect(a - 6, b - 26, 12, 4, "#7a1f1c", 1)
     s.box(66, 30, 0, 24, 20, 16, "#c99a63"); s.box(72, 36, 16, 16, 14, 12, "#d8ac74")
     a, b = P(-70, 80); s.rect(a - 13, b - 18, 26, 18, "#fff"); s.path(f"M{a-13} {b-18}l13 10 13-10", w=1.2)
-    s.person(10, 90, "#5b86c4"); s.person(44, 88, "#4f9274"); s.save("bills")
+    s.person(10, 90, "#5b86c4"); s.person(44, 88, "#4f9274"); a, b = P(0, 0, 88)
+    s.path(f"M{a-40} {b-52}l-16 30h10l-6 24 22-34h-11l9-20Z", "#ffd23f")
+    s.path(f"M{a+46} {b-46}q18 24 0 32q-18-8 0-32Z", "#59b7ee")
+    s.sign("BILLS", 66, 0, 80, "#8a6410", "#fff6dd", 12); s.save("bills")
 
 def subscription():
     s = S("#d5dbe4"); s.ground("#c3cbd6"); s.shop("#a9b6ca", "#78879f", 100, 1, None)
@@ -359,15 +485,14 @@ def subscription():
     s.box(-44, 60, 40, 88, 20, 14, "#f6ead0", "#d9584f")
     for k in range(-40, 44, 10):
         a, b = P(k, 80, 43); s.circle(a, b, 2, "#ffd54a", INK, 0.5)
-    a, b = P(0, 0, 112)
+    a, b = P(0, 0, 106)
     s.rect(a - 36, b - 58, 72, 50, "#2f3544", 9); s.path(f"M{a-10} {b-46}l26 13-26 13Z", "#ffffff")
-    for dx in (-18, 18):
-        s.circle(a + dx, b + 4, 15, "#59647a")
-        for ang in range(0, 360, 72):
-            s.circle(a + dx + 8 * math.cos(math.radians(ang)), b + 4 + 8 * math.sin(math.radians(ang)), 3.2, "#e6ebf0", INK, 0.7)
+    s.path(f"M{a-12} {b-58}l-10-9M{a+12} {b-58}l10-9", w=3); s.path(f"M{a} {b-8}v10M{a-18} {b+3}h36", w=4)
+    s.path(f"M{a+52} {b-20}v-34l16-5v32", w=3); s.ellipse(a + 47, b - 20, 6, 4.5, "#2f3544"); s.ellipse(a + 63, b - 27, 6, 4.5, "#2f3544")
     for y in (-34, 30):
         s.right(62.5, y - 16, y + 16, 6, 40, "#c9503e"); s.right(63, y - 10, y + 10, 14, 32, "#ffd9a0", 0.6)
     for x, y, c in ((-42, 94, "#4f9274"), (4, 94, "#e4637c"), (34, 90, "#8a6fb5"), (90, 2, "#5b86c4")): s.person(x, y, c)
+    s.sign("STREAMING", 66, 0, 104, "#232a3d", "#fff6dd", 12)
     s.save("subscription")
 
 def vault():
@@ -391,6 +516,7 @@ def vault():
     s.lamp(-92, 92); s.lamp(92, 92); s.lamp(92, -92)
     for x, y in ((150, 70), (262, 62), (300, 120), (96, 130)):
         s.path(f"M{x} {y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z", "#fff1a8", "none")
+    s.sign("VAULT", 72, 0, 84, "#3a2a08", "#fff6dd", 12)
     s.save("vault")
 
 os.makedirs("public/city", exist_ok=True)

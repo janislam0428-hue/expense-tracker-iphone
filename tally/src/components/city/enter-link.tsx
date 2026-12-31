@@ -9,7 +9,7 @@ import { Avatar } from "./avatar";
 
 /** Where each building's entrance is, as percentages of its picture. */
 const DOORS: Record<Motif, [number, number]> = {
-  coffee: [38, 64], bar: [37, 65], skincare: [38, 64], cosmetics: [38, 64], clothing: [38, 64],
+  coffee: [54, 65], bar: [53, 66], skincare: [38, 64], cosmetics: [38, 64], clothing: [38, 64],
   mall: [38, 64], food: [39, 64], mtr: [44, 69], airport: [44, 69], groceries: [38, 64],
   gathering: [43, 56], gift: [38, 64], bills: [38, 64], subscription: [38, 64], vault: [39, 64],
 };
