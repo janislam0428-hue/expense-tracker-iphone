@@ -33,9 +33,9 @@ export function Avatar({ className, style }: { className?: string; style?: CSSPr
 }
 
 /** Me from behind: hair, beret and coat, no face. */
-export function AvatarBack({ className }: { className?: string }) {
+export function AvatarBack({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="-22 -62 44 64" className={className} aria-hidden="true">
+    <svg viewBox="-22 -62 44 64" className={className} style={style} aria-hidden="true">
       <g stroke="#3a2a22" strokeWidth="0.9" strokeLinejoin="round">
         <path d="M-5-6v6h4v-6M1-6v6h4v-6" fill="#7a5238" />
         <path d="M-9-28Q0-32 9-28L10-18L14-5Q0-2-14-5L-10-18Z" fill="#e3c9a0" />

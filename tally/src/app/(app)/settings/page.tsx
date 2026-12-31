@@ -1,3 +1,4 @@
+import { YEARLY_BUDGETS } from "@/lib/reference/subcategories";
 import type { Metadata } from "next";
 import { requireAuth } from "@/lib/auth/session";
 import { db } from "@/lib/db";
@@ -35,7 +36,7 @@ export default async function SettingsPage() {
         reviewThreshold={plain(settings.reviewThresholdMinor)}
         alertThreshold={plain(settings.alertThresholdMinor)}
         categories={categories
-          .filter((c) => !NON_SPEND.has(c.name))
+          .filter((c) => !NON_SPEND.has(c.name) && !(c.name in YEARLY_BUDGETS))
           .map((c) => {
             const pacing = pacingByCatId.get(c.id);
             return {

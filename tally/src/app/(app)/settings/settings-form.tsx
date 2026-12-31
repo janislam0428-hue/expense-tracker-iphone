@@ -234,7 +234,7 @@ export function SettingsForm(p: Props) {
               }`}
             >
               <span>
-                Combined monthly threshold across all categories:{" "}
+                Combined monthly threshold (travel is budgeted per year, HK$40,000):{" "}
                 <strong className="tabular font-semibold">
                   ${combinedMonthlyThreshold.toLocaleString("en-HK", { maximumFractionDigits: 0 })}
                 </strong>{" "}
@@ -378,7 +378,7 @@ export function SettingsForm(p: Props) {
       </section>
 
       <div>
-        <Button type="submit" size="lg" disabled={pending || isOverCap}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
           Save settings
         </Button>

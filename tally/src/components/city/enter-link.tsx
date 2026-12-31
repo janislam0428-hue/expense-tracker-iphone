@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Motif } from "@/lib/city";
@@ -15,7 +15,10 @@ type Props = { href: string; motif: Motif; title: string; className?: string; ch
 /** A link that first zooms into the building, seen over my shoulder. */
 export function EnterLink({ href, motif, title, className, children }: Props) {
   const router = useRouter();
-  const [entering, setEntering] = useState(false);
+  const pathname = usePathname();
+  // Remember where the click happened, so the overlay can never linger on the next page.
+  const [from, setFrom] = useState<string | null>(null);
+  const entering = from === pathname;
 
   useEffect(() => {
     if (!entering) return;
@@ -23,7 +26,7 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
     // Also runs when the page is hidden, so the overlay is gone when you come back.
     return () => {
       clearTimeout(timer);
-      setEntering(false);
+      setFrom(null);
     };
   }, [entering, href, router]);
 
@@ -31,7 +34,7 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     e.preventDefault();
-    setEntering(true);
+    setFrom(pathname);
   }
 
   return (
