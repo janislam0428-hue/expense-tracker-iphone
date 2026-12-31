@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // "Me": beret, long wavy hair, trench coat, no facial features, as in my reference art.
 export function AvatarShapes() {
   return (
@@ -22,9 +24,9 @@ export function AvatarShapes() {
   );
 }
 
-export function Avatar({ className }: { className?: string }) {
+export function Avatar({ className, style }: { className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="-22 -62 44 64" className={className} aria-hidden="true">
+    <svg viewBox="-22 -62 44 64" className={className} style={style} aria-hidden="true">
       <AvatarShapes />
     </svg>
   );

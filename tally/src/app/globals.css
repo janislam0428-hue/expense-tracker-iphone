@@ -193,3 +193,12 @@
   75% { opacity: 1; }
   100% { left: var(--door-x); top: var(--door-y); scale: 0.55; opacity: 0; }
 }
+
+/* City map: buses on the streets and a plane overhead. */
+.map-bus { position: absolute; width: 62px; height: 30px; border-radius: 8px; border: 2px solid #2a1c1c; transform: skewY(30deg);
+  background: linear-gradient(#e0483f 0 18%, #dff1ff 18% 48%, #e0483f 48%); animation: map-bus 26s linear infinite; }
+.map-bus-late { animation-delay: -13s; background: linear-gradient(#f2b533 0 18%, #dff1ff 18% 48%, #f2b533 48%); }
+.map-plane { position: absolute; top: 40px; left: -80px; font-size: 64px; z-index: 30; pointer-events: none; animation: map-plane 18s linear infinite; }
+@keyframes map-bus { to { translate: 1300px 750px; } }
+@keyframes map-plane { to { translate: 1900px 0; } }
+@media (prefers-reduced-motion: reduce) { .map-bus, .map-plane { animation: none; display: none; } }

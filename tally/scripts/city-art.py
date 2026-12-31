@@ -180,8 +180,10 @@ class S:
             s.awning("R", 62, -60, 60, 46 if floors > 1 else 48, shade(awn, -0.1), n=11)
 
     def save(s, name):
-        open(f"public/city/{name}.svg", "w").write(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -40 453 340" width="1600" height="1200">' + "".join(s.o) + "</svg>")
+        # "<name>.svg" has its own sky; "<name>-lot.svg" is see-through, for the city map.
+        head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 -40 453 340" width="1600" height="1200">'
+        for file, parts in ((name, s.o), (name + "-lot", s.o[1:])):
+            open(f"public/city/{file}.svg", "w").write(head + "".join(parts) + "</svg>")
 
 def coffee():
     """Chill industrial cafe: two floors, cut open, brick, black steel and plants."""
