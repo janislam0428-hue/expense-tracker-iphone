@@ -1,7 +1,7 @@
 """Draws the city pictures as vector art (sharp at any size). Run: python3 scripts/city-art.py"""
 import math, os
 
-INK = "#7c7a80"
+INK = "#5a3f37"
 C = math.cos(math.radians(30))
 
 def P(x, y, z=0):
@@ -123,14 +123,14 @@ class S:
 
     # --- scenery ---
     def ground(s, col=None, tile=True, size=104):
-        """Every lot shares one modern floor: light grey slab, large white-lined tiles."""
+        """One modern floor for every lot: light grey slab with white-lined tiles."""
         s.box(-size, -size, -10, 2 * size, 2 * size, 10, "#cfd2d7", "#eceef0")
         if tile:
             for k in range(-size + 52, size, 52):
                 for a, b in ((P(k, -size), P(k, size)), (P(-size, k), P(size, k))):
                     s.path(f"M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}", stroke="#ffffff", w=1.6)
+
     def person(s, x, y, shirt, hair="#4a3128", z=0):
-        return  # minimalist look: no crowds
         a, b = P(x, y, z)
         s.ellipse(a, b, 6, 2.5, "#00000022", "none", 0)
         s.path(f"M{a-2.5:.1f} {b}v-6M{a+2.5:.1f} {b}v-6", stroke="#4b4560", w=2.6)
@@ -284,100 +284,80 @@ def bar():
     s.cube(72, 38, 52, 3, 37, 8, gold)
     s.save("bar")
 
-def modern(name, accent, text, h=70, w=60, floors=1, bg="#f4f4f5", extra=None):
-    """A clean white block: flat roof, accent band, wide glass and one hint of what it sells."""
-    s = S(bg); s.ground()
-    s.box(-w, -w, 0, 2 * w, 2 * w, h, "#f3f2f0", "#ffffff")
-    for f in range(floors):
-        z = 8 + f * (h / floors)
-        tall = h / floors - 22
-        for face, x in (("L", w), ("R", w)):
-            panel = s.left if face == "L" else s.right
-            panel(x, -w + 8, w - 8, z, z + tall, "#cfe3ee", 0.9)
-            for k in range(-w + 36, w - 8, 28):
-                panel(x, k, k + 1.2, z, z + tall, "#ffffff", 0)
-    s.box(-w - 4, -w - 4, h, 2 * w + 8, 2 * w + 8, 9, accent)
-    s.box(-w + 10, -w + 10, h + 9, 2 * w - 20, 2 * w - 20, 3, "#e9eaec", "#f7f7f8")
-    if extra: extra(s, h + 12)
-    s.sign(text, w + 4, 0, h + 4, "#ffffff", "#2c2b30", 12)
-    s.save(name)
-
-def tree_pair(s): s.plant(78, -40, 0, 1.3); s.plant(-44, 80, 0, 1.3)
+def bottle(s, x, y, w, h, col, cap):
+    s.rect(x - w / 2, y - h, w, h, col, 8); s.rect(x - w / 4, y - h - 9, w / 2, 10, cap)
+    s.rect(x - w / 2 + 3, y - h * 0.65, w - 6, h * 0.35, "#fff", 3)
 
 def skincare():
-    def x(s, z):
-        for dx, ht, col in ((-18, 44, "#f4c9d3"), (6, 30, "#cfe7e1"), (24, 20, "#ffffff")):
-            a, b = P(dx, -dx / 3, z); s.rect(a - 9, b - ht, 18, ht, col, 7); s.rect(a - 4, b - ht - 7, 8, 8, "#d8d9dd", 2)
-        tree_pair(s)
-    modern("skincare", "#eeb4c2", "SKINCARE", 66, 56, extra=x)
+    s = S("#ffe3ec"); s.ground("#f6cfd8"); s.shop("#f8d0da", "#ee93ab", 72, 1, "#ef8aa5")
+    a, b = P(0, 0, 84)
+    bottle(s, a - 4, b + 2, 36, 62, "#ffb3c4", "#d9607f"); bottle(s, a + 36, b + 12, 22, 44, "#a9e0d8", "#fff")
+    s.rect(a - 52, b - 14, 28, 24, "#bfe6ef", 6); s.rect(a - 54, b - 22, 32, 10, "#fff", 4)
+    a, b = P(80, -40); bottle(s, a, b, 18, 40, "#fff0f3", "#e68aa3")
+    a, b = P(-44, 90); s.rect(a - 14, b - 14, 28, 14, "#fff", 7); s.ellipse(a, b - 14, 14, 5, "#f7b7c6")
+    s.person(24, 88, "#8ac3b4"); s.person(60, 84, "#f08fa6", "#6b4030"); s.sign("SKINCARE", 66, 0, 76, "#b9466a", "#fff6dd", 12); s.save("skincare")
 
 def cosmetics():
-    def x(s, z):
-        a, b = P(0, 0, z); s.rect(a - 9, b - 28, 18, 28, "#35323a", 2); s.rect(a - 7, b - 40, 14, 13, "#d9bd7a", 1)
-        s.path(f"M{a-6} {b-40}v-16l12-9v25Z", "#c4455f"); tree_pair(s)
-    modern("cosmetics", "#d98aa3", "COSMETICS", 82, 46, extra=x)
+    s = S("#fbd9e3"); s.ground("#f3c2cf"); s.shop("#ee9fb6", "#d96b8d", 72, 1, "#e3718f")
+    a, b = P(0, 0, 84)
+    s.rect(a - 14, b - 30, 28, 34, "#3a2a32", 3); s.rect(a - 11, b - 46, 22, 17, "#eac15c", 2)
+    s.path(f"M{a-9} {b-46}v-22l18-12v34Z", "#d22a55")
+    s.rect(a + 24, b - 22, 30, 28, "#f6b9d6", 9); s.rect(a + 33, b - 33, 12, 12, "#eac15c")
+    s.rect(a - 42, b - 24, 11, 30, "#2f242b", 2); s.path(f"M{a-41} {b-24}l4-16l5 16Z", "#c2264c")
+    a, b = P(-46, 94); s.ellipse(a, b - 20, 20, 21, "#2f242b"); s.ellipse(a, b - 20, 15, 16, "#dcebf5")
+    s.path(f"M{a-8} {b-24}l10-8", stroke="#fff", w=3); s.ellipse(a, b + 2, 18, 8, "#f7a6b8")
+    s.board(92, 8); s.person(26, 90, "#8a6fb5", "#2f2026"); s.person(80, 58, "#f4a15d"); s.sign("COSMETICS", 66, 0, 76, "#8e2246", "#fff6dd", 12); s.save("cosmetics")
 
 def clothing():
-    def x(s, z):
-        a, b = P(-18, 92); s.path(f"M{a-34} {b}v-34l50 25v30", w=2)
-        for i, c in enumerate(("#9fb6a8", "#e8e2d6", "#c9a58b", "#8f9bb0")):
-            u, v = a - 28 + i * 11, b - 30 + i * 5.5
-            s.path(f"M{u} {v}l-4 8h3v18h9v-18h3Z", c, w=0.8)
-        s.plant(78, -40, 0, 1.3)
-    modern("clothing", "#9fc2b2", "CLOTHING", 62, 62, extra=x)
+    s = S("#ddf1e2"); s.ground("#cfe3d3"); s.shop("#8fc9b4", "#5da58c", 72, 1, None)
+    a, b = P(0, 0, 84)
+    s.path(f"M{a-18} {b-52}l12-6q6 10 12 0l12 6 20 18-14 14-7-6v32h-34v-32l-7 6-14-14Z", "#ffffff")
+    a, b = P(-30, 96); s.path(f"M{a-36} {b}v-36l52 26v30", w=2.4)
+    for i, c in enumerate(("#e4637c", "#5b86c4", "#f2c14e", "#7fb069", "#b07cc6", "#e8833a")):
+        x, y = a - 32 + i * 9, b - 34 + i * 4.5
+        s.path(f"M{x} {y}l-4 8h3v18h9v-18h3Z", c, w=0.8)
+    for x, y, c in ((94, 14, "#6f9fd0"), (94, -22, "#e98aa0")):
+        a, b = P(x, y); s.path(f"M{a} {b}v-14", w=2); s.path(f"M{a-10} {b-12}l5-22h10l5 22Z", c); s.circle(a, b - 38, 4, "#e9d3bd")
+    s.person(30, 90, "#f08a4b"); s.person(78, 56, "#c9698b", "#2f2026"); s.sign("CLOTHING", 66, 0, 76, "#2f6b57", "#fff6dd", 12); s.save("clothing")
+
+def bag(s, a, b, w, col):
+    s.path(f"M{a-w*0.22} {b-w}v-{w*0.18}a{w*0.22} {w*0.22} 0 0 1 {w*0.44} 0v{w*0.18}", w=2.4)
+    s.path(f"M{a-w/2} {b-w}h{w}l{w*0.1} {w}h-{w*1.2}Z", col)
 
 def mall():
-    def x(s, z):
-        for k, c in ((-30, "#f2b86b"), (26, "#9cc3e0")):
-            a, b = P(k, 90); s.path(f"M{a-5} {b-18}a5 6 0 0 1 10 0", w=1.6); s.path(f"M{a-9} {b-18}h18l2 18h-22Z", c)
-        s.awning("L", 58, -40, 40, 40, "#7fa8cf", "#ffffff", 8, 16); tree_pair(s)
-    modern("mall", "#8fb3d6", "DAILY ESSENTIALS", 58, 58, extra=x)
+    s = S("#cfe2f8"); s.ground("#dbe3ee"); s.shop("#b9d3f2", "#6f9ad6", 100, 3, None)
+    s.awning("L", 62, -30, 30, 44, "#6f9ad6", "#8fb3e6", 4, 20)
+    a, b = P(0, 0, 112); bag(s, a, b + 4, 46, "#ffffff")
+    a, b = P(62, 10, 80); bag(s, a + 6, b + 6, 14, "#ffffff")
+    s.tree(-78, 84); s.tree(84, -78)
+    a, b = P(86, 40); bag(s, a, b, 18, "#ef7f8f")
+    a, b = P(-44, 94); bag(s, a, b, 16, "#f4bf4f")
+    for x, y, c in ((-14, 88, "#e4637c"), (24, 92, "#4f9274"), (88, 8, "#8a6fb5"), (80, 80, "#3f6fb0")): s.person(x, y, c)
+    s.sign("DAILY ESSENTIALS", 66, 0, 104, "#33589a", "#fff6dd", 12)
+    s.save("mall")
 
 def food():
-    def x(s, z):
-        for k in (-34, 22):
-            a, b = P(k, 88); s.path(f"M{a} {b}v-30", w=1.8); s.path(f"M{a-18} {b-28}q18-18 36 0Z", "#f2a65a"); s.ellipse(a, b - 10, 10, 4.5, "#ffffff")
-        a, b = P(0, 0, z); s.path(f"M{a-26} {b-24}q2 24 26 24t26-24Z", "#ffffff"); s.ellipse(a, b - 24, 26, 9, "#f4c57a")
-        s.path(f"M{a+4} {b-28}l30-20M{a+12} {b-24}l30-15", w=2.4, stroke="#8a5f45")
-    modern("food", "#eaa15f", "FOOD", 52, 62, extra=x)
-
-def groceries():
-    def x(s, z):
-        for k, c in ((-46, "#e4735a"), (-12, "#f0b04f"), (22, "#86b265")):
-            s.cube(k, 74, 0, 26, 18, 12, "#e6d3b8")
-            for dx in (6, 14, 21):
-                a, b = P(k + dx, 83, 15); s.circle(a, b, 4.4, c, INK, 0.6)
-        s.awning("L", 58, -54, 54, 46, "#86b265", "#ffffff", 9, 18); s.plant(78, -40, 0, 1.3)
-    modern("groceries", "#9cc07d", "GROCERIES", 56, 58, extra=x)
-
-def gathering():
-    def x(s, z):
-        a, b = P(34, 86); s.ellipse(a, b, 24, 11, "#ffffff"); s.ellipse(a, b - 2, 17, 7, "#cfe3ee")
-        s.plant(-48, 84, 0, 1.3); s.plant(84, -52, 0, 1.3); s.plant(84, 30, 0, 1.1)
-    modern("gathering", "#b3a6d1", "GATHERING", 112, 48, 3, extra=x)
-
-def misc():
-    def x(s, z):
-        s.cube(-26, -18, z, 30, 30, 26, "#c9cbd0"); s.cube(8, 2, z, 22, 22, 16, "#dfe0e3"); tree_pair(s)
-    modern("misc", "#9a9da5", "MISC", 60, 52, bg="#ececee", extra=x)
-
-def bills():
-    def x(s, z):
-        a, b = P(0, 0, z); s.path(f"M{a-16} {b+2}v-48q8-7 16 0t16 0v48l-8-5-8 5-8-5Z", "#ffffff")
-        for i in range(4): s.path(f"M{a-10} {b-36+i*9}h{(20,14,18,11)[i]}", stroke="#c9a24a", w=2)
-        tree_pair(s)
-    modern("bills", "#e3c46f", "BILLS", 76, 50, extra=x)
-
-def subscription():
-    def x(s, z):
-        for i, c in enumerate(("#8fa9c9", "#e7b7a0", "#a9c9b4")):
-            s.cube(-30 + i * 2, -10, z + i * 8, 34, 24, 8, c)
-        a, b = P(26, -20, z + 14); s.path(f"M{a-20} {b}h40", w=5, stroke="#4a4950")
-        for d in (-20, -14, 14, 20): s.rect(a + d - 3, b - (13 if abs(d) == 14 else 9), 6, 26 if abs(d) == 14 else 18, "#4a4950", 2)
-        a, b = P(58, 92); s.path(f"M{a-18} {b-2}h36", stroke="#4a4950", w=3)
-        for d in (-18, 18): s.circle(a + d, b - 2, 7, "#4a4950")
-        s.plant(-48, 84, 0, 1.3)
-    modern("subscription", "#7f8fb5", "SUBS · GYM · BOOKS", 90, 54, 2, extra=x)
+    s = S("#fde5c3"); s.ground("#cdb7a2")
+    s.box(-58, -58, 0, 116, 116, 64, "#a86b45")
+    s.left(58, -52, 52, 8, 46, "#ffcf7a"); s.right(58, -52, 52, 8, 46, "#f0b25c")
+    for k in range(-52, 53, 26):
+        s.left(58, k - 1.5, k + 1.5, 0, 52, "#6f432c", 0.6); s.right(58, k - 1.5, k + 1.5, 0, 52, "#6f432c", 0.6)
+    s.awning("L", 58, -68, 68, 62, "#3f4a63", "#55617d", 12, 22); s.awning("R", 58, -68, 68, 62, "#353f55", "#4a5570", 12, 22)
+    s.box(-64, -64, 62, 128, 128, 10, "#7b4a32"); s.box(-50, -50, 72, 100, 100, 12, "#8f5a3c")
+    s.box(-56, 62, 0, 108, 10, 20, "#8a5537"); s.box(62, -56, 0, 10, 108, 20, "#8a5537")
+    a, b = P(-6, -6, 86)
+    s.path(f"M{a-46} {b-34}q2 46 46 46t46-46Z", "#fbf6ee"); s.path(f"M{a-40} {b-14}q40 16 80 0", stroke="#c9503e", w=4)
+    s.ellipse(a, b - 34, 46, 17, "#fbf6ee"); s.ellipse(a, b - 34, 40, 13, "#e8a04a")
+    for dx in (-22, -12, -2, 8): s.path(f"M{a+dx} {b-33}q6-10 12 0t12-2", stroke="#ffe08a", w=2.4)
+    s.circle(a - 20, b - 36, 7, "#fff6e0"); s.circle(a - 20, b - 36, 3, "#f2a32c", "none", 0); s.ellipse(a + 18, b - 38, 10, 5, "#6fb06a")
+    s.path(f"M{a+6} {b-38}L{a+56} {b-72}M{a+14} {b-34}L{a+66} {b-62}", stroke="#8a5537", w=4)
+    for dx in (-18, 4):
+        s.path(f"M{a+dx} {b-54}q-8-9 0-17t0-16", stroke="#fff", w=3)
+    for x, y in ((-60, 70), (60, 70), (70, -60)):
+        a, b = P(x, y, 42); s.path(f"M{a} {b-13}v-6"); s.ellipse(a, b, 9, 12, "#ef6a3f"); s.path(f"M{a-8} {b-4}h16M{a-8} {b+4}h16", stroke="#ffd28a", w=1)
+    for x, y, c in ((-34, 90, "#5b86c4"), (2, 92, "#7fb069"), (90, 24, "#e4637c"), (90, -18, "#8a6fb5")):
+        s.table(x, y); s.person(x - 4, y - 4, c)
+    s.board(-86, 82); s.sign("FOOD COURT", 66, 0, 72, "#8c2f20", "#fff6dd", 12); s.save("food")
 
 def mtr():
     s = S("#d9eff3"); s.ground("#c9d3d9", False)
@@ -433,6 +413,85 @@ def airport():
         s.path(f"M{x} {y-12}v12", w=3); s.circle(x, y + 3, 6, "#30303a")
     s.sign("TRAVEL", -32, -28, 40, "#1f5d8c", "#fff6dd", 12)
     s.save("airport")
+
+def crate(s, x, y, fruit):
+    s.box(x, y, 0, 30, 22, 14, "#b57b49")
+    for i, (dx, dy) in enumerate(((6, 6), (15, 5), (24, 7), (8, 15), (18, 14), (25, 17))):
+        a, b = P(x + dx, y + dy, 17); s.circle(a, b, 4.6, fruit, INK, 0.7)
+
+def groceries():
+    s = S("#dcefc4"); s.ground("#c9ab8d"); s.shop("#9fc765", "#6fa03f", 70, 1, None)
+    s.awning("L", 62, -62, 62, 52, "#3f9a5a", n=11, out=24); s.awning("R", 62, -62, 62, 52, "#f08a3c", n=11, out=24)
+    a, b = P(0, 0, 82)
+    s.path(f"M{a-30} {b-26}q30-44 60 0", w=4, stroke="#a86f3f")
+    for dx, dy, r, c in ((-18, -30, 13, "#f08a3c"), (4, -36, 15, "#e4572e"), (22, -28, 12, "#f6c445")): s.circle(a + dx, b + dy, r, c)
+    s.path(f"M{a+16} {b-36}q0-26 22-30q4 22-22 30", "#5da34f")
+    s.path(f"M{a-36} {b-24}h72l-12 30h-48Z", "#c98b4b"); s.path(f"M{a-32} {b-14}h64M{a-28} {b-4}h56", w=1)
+    for i, x in enumerate((-60, -26, 12)): crate(s, x, 76, ("#e4572e", "#f08a3c", "#7fb04a")[i])
+    for i, y in enumerate((-56, -18, 24)): crate(s, 74, y, ("#f6c445", "#b0518f", "#e4572e")[i])
+    s.person(56, 90, "#5b86c4"); s.person(-82, 90, "#e4637c"); s.sign("GROCERIES", 66, 0, 74, "#3c6b24", "#fff6dd", 12); s.save("groceries")
+
+def gathering():
+    s = S("#e6dcf6"); s.ground("#d4cfdc")
+    for x, y, dx, dy, z in ((-90, -90, 70, 120, 62), (-20, -90, 110, 66, 62), (-56, -56, 76, 76, 92)):
+        s.box(x, y, 0, dx, dy, z, "#d9d4e4"); s.box(x - 3, y - 3, z, dx + 6, dy + 6, 6, "#aaa3bd")
+        for row in range(int(z // 30)):
+            s.windows("L", y + dy, x + 4, x + dx - 4, 8 + row * 28, 18, max(2, int(dx // 24)), "#ffe2a0" if row else "#a9d4ee")
+            s.windows("R", x + dx, y + 4, y + dy - 4, 8 + row * 28, 18, max(2, int(dy // 24)), "#ffe2a0" if row else "#a9d4ee")
+    a, b = P(58, 58)
+    s.ellipse(a, b, 34, 17, "#eef2f6"); s.ellipse(a, b - 3, 27, 13, "#8fd0ee")
+    s.path(f"M{a} {b-4}v-24", w=5, stroke="#dfe6ee"); s.ellipse(a, b - 28, 12, 5, "#eef2f6")
+    for d in (-1, 1): s.path(f"M{a} {b-32}q{d*16}-10 {d*20} 18", stroke="#6fc0ea", w=2.4)
+    s.tree(-86, 80); s.tree(84, -84)
+    for x, y, c in ((0, 62, "#e4637c"), (20, 84, "#4f9274"), (-30, 76, "#5b86c4"), (78, 24, "#f2a33a"), (88, 70, "#8a6fb5"), (62, 0, "#c9503e"), (50, 92, "#3f6fb0")):
+        s.person(x, y, c)
+    s.sign("GATHERING", 22, -18, 98, "#5b4b85", "#fff6dd", 12)
+    s.save("gathering")
+
+def misc():
+    s = S("#e4e5e8"); s.ground(); s.shop("#b9bcc3", "#8b8e96", 72, 1, "#9a9da5")
+    s.cube(-30, -22, 84, 40, 40, 34, "#d5d7db"); s.cube(12, 6, 84, 28, 28, 20, "#eceef0"); s.cube(-24, -16, 118, 26, 26, 18, "#bfc2c8")
+    s.board(94, 6)
+    for x, y, c in ((-48, 90, "#8b8e96"), (24, 92, "#6f7380"), (90, 52, "#a3a6ae")): s.person(x, y, c)
+    s.sign("MISC", 66, 0, 76, "#4a4c52", "#ffffff", 12)
+    s.save("misc")
+
+def bills():
+    s = S("#fdf0c6"); s.ground("#dccfae")
+    s.box(-64, -64, 0, 128, 128, 6, "#e7d9b0"); s.box(-58, -58, 6, 116, 116, 66, "#f2d384")
+    s.windows("L", 58, -56, -18, 20, 30, 2, "#a9d4ee", True); s.windows("L", 58, 18, 56, 20, 30, 2, "#a9d4ee", True)
+    s.windows("R", 58, -54, 54, 20, 30, 4, "#a9d4ee", True)
+    s.left(58, -12, 12, 6, 40, "#8a5537")
+    for x in (-20, -16, 16, 20):
+        if abs(x) == 16 or abs(x) == 20: s.box(x - 1.5, 60, 6, 3, 4, 40, "#fff4d8")
+    s.box(-64, -64, 72, 128, 128, 10, "#e3b64a"); s.box(-50, -50, 82, 100, 100, 6, "#f0cd6b")
+    a, b = P(-24, 62, 50); c, d = P(24, 62, 50); s.path(f"M{a:.1f} {b:.1f}L{(a+c)/2:.1f} {(b+d)/2-20:.1f}L{c:.1f} {d:.1f}Z", "#fff0c9")
+    a, b = P(0, 0, 88)
+    s.path(f"M{a-28} {b+2}v-68q14-12 28 0t28 0v68l-7-5-7 5-7-5-7 5-7-5-7 5-7-5Z", "#ffffff")
+    for i, w in enumerate((34, 40, 26, 36)): s.path(f"M{a-19} {b-52+i*13}h{w}", stroke="#c79a3a", w=3)
+    a, b = P(88, -46); s.rect(a - 10, b - 36, 20, 36, "#d9433f", 9); s.rect(a - 6, b - 26, 12, 4, "#7a1f1c", 1)
+    s.box(66, 30, 0, 24, 20, 16, "#c99a63"); s.box(72, 36, 16, 16, 14, 12, "#d8ac74")
+    a, b = P(-70, 80); s.rect(a - 13, b - 18, 26, 18, "#fff"); s.path(f"M{a-13} {b-18}l13 10 13-10", w=1.2)
+    s.person(10, 90, "#5b86c4"); s.person(44, 88, "#4f9274"); a, b = P(0, 0, 88)
+    s.path(f"M{a-40} {b-52}l-16 30h10l-6 24 22-34h-11l9-20Z", "#ffd23f")
+    s.path(f"M{a+46} {b-46}q18 24 0 32q-18-8 0-32Z", "#59b7ee")
+    s.sign("BILLS", 66, 0, 80, "#8a6410", "#fff6dd", 12); s.save("bills")
+
+def subscription():
+    s = S("#d5dbe4"); s.ground("#c3cbd6"); s.shop("#a9b6ca", "#78879f", 100, 1, None)
+    s.windows("L", 62, -56, 56, 58, 26, 4, "#3f4a63"); s.windows("R", 62, -56, 56, 58, 26, 4, "#3f4a63")
+    s.box(-44, 60, 40, 88, 20, 14, "#f6ead0", "#d9584f")
+    for k in range(-40, 44, 10):
+        a, b = P(k, 80, 43); s.circle(a, b, 2, "#ffd54a", INK, 0.5)
+    for k, c in enumerate(("#d9584f", "#f2c14e", "#5fb6bd")):
+        s.cube(-38 + k * 4, -8 - k * 2, 112 + k * 11, 46, 32, 11, c)
+    a, b = P(30, -30, 128); s.path(f"M{a-26} {b}h52", w=6, stroke="#3f4a63")
+    for d, h in ((-24, 34), (-16, 26), (16, 26), (24, 34)): s.rect(a + d - 4, b - h / 2, 8, h, "#3f4a63", 3)
+    for y in (-34, 30):
+        s.right(62.5, y - 16, y + 16, 6, 40, "#c9503e"); s.right(63, y - 10, y + 10, 14, 32, "#ffd9a0", 0.6)
+    for x, y, c in ((-42, 94, "#4f9274"), (4, 94, "#e4637c"), (34, 90, "#8a6fb5"), (90, 2, "#5b86c4")): s.person(x, y, c)
+    s.sign("SUBS · GYM · BOOKS", 66, 0, 104, "#232a3d", "#fff6dd", 12)
+    s.save("subscription")
 
 def vault():
     s = S("#332a20"); s.ground("#8a6a2c")
