@@ -30,7 +30,7 @@ export function Vault({
   const spent = lines.reduce((t, l) => t + l.spent, 0);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="city-arrive flex flex-col gap-4">
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/" className="self-start rounded-full border border-border px-4 py-2 text-[13px] font-medium">← Back to city</a>
 

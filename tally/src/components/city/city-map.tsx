@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { AvatarBack } from "@/components/city/avatar";
+import { Avatar } from "@/components/city/avatar";
 import { Billboard } from "@/components/city/billboard";
 import { EnterLink } from "@/components/city/enter-link";
 import { MonthFilter } from "@/components/city/month-filter";
@@ -171,7 +171,7 @@ export function CityMap({
                   <Billboard period={period} top={ranked.slice(0, 5)} total={total} currency={currency} />
                 </Link>
               </div>
-              <AvatarBack className="pointer-events-none absolute h-24 drop-shadow-lg" style={{ left: herSpot.x - 33, top: herSpot.y + 8, zIndex: 20 }} />
+              <Avatar className="pointer-events-none absolute h-24 drop-shadow-lg" style={{ left: herSpot.x - 33, top: herSpot.y + 8, zIndex: 20 }} />
               <span className="map-bus" style={{ left: 40, top: 130, zIndex: 3 }} />
               <span className="map-bus map-bus-late" style={{ left: 40, top: 610, zIndex: 11 }} />
               <span className="map-plane">✈️</span>

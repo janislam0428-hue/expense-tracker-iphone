@@ -72,7 +72,7 @@ export function Room({
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="city-arrive flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         {/* A full page load: always returns to a fresh city. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

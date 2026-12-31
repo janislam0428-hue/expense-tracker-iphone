@@ -181,12 +181,16 @@
 }
 
 /* City: zoom into a building, seen from behind me. */
-.city-fade { animation: city-fade 0.2s ease-out both; }
-.city-zoom { animation: city-zoom 1.3s ease-in forwards; }
-.city-back { animation: city-back 1.3s ease-in forwards; }
-@keyframes city-fade { from { opacity: 0; } }
-@keyframes city-zoom { to { scale: 2.6; } }
-@keyframes city-back { to { scale: 0.6; translate: 0 -30%; } }
+.city-enter { animation: city-enter 1.2s both; will-change: transform, opacity; }
+@keyframes city-enter {
+  0% { transform: scale(0.7); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  70% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+/* The room fades in once you are through the door. */
+.city-arrive { animation: city-arrive 0.45s ease-out both; }
+@keyframes city-arrive { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .city-arrive { animation: none; } }
 
 /* City map: buses on the streets and a plane overhead. */
 .map-bus { position: absolute; width: 62px; height: 30px; border-radius: 8px; border: 2px solid #2a1c1c; transform: skewY(30deg);
