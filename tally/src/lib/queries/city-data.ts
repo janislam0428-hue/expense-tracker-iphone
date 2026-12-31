@@ -15,8 +15,9 @@ const monthLabel = (key: string) =>
 
 /** Everything the city, the rooms and the expense centre draw from. */
 export async function getCityData(settings: AppSettings) {
-  const [o, rows] = await Promise.all([
+  const [o, thresholds, rows] = await Promise.all([
     getOverview(settings),
+    db.category.findMany({ where: { parentId: null }, select: { id: true, monthlyAlertMinor: true } }),
     db.transaction.findMany({
       where: {
         ...demoScope(settings),
@@ -64,9 +65,10 @@ export async function getCityData(settings: AppSettings) {
     if (--m === 0) [y, m] = [y - 1, 12];
   }
 
+  const own = new Map(thresholds.map((t) => [t.id, t.monthlyAlertMinor]));
   const categories = spend.map((c) => {
     const yearly = (YEARLY_BUDGETS[c.name] ?? 0) * 100;
-    const fallback = yearly ? 0 : (c.monthlyAlertMinor ?? settings.alertThresholdMinor);
+    const fallback = yearly ? 0 : (own.get(c.id) ?? settings.alertThresholdMinor);
     return {
       id: c.id,
       name: c.name,
