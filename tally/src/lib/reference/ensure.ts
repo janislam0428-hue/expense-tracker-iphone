@@ -10,24 +10,27 @@ export async function ensureReferenceData(db: Pick<Db, "settings" | "category" |
     order += 10;
     let parent = await db.category.findFirst({ where: { name: seed.name, parentId: null } });
     if (!parent) {
-      parent = await db.category.create({
-        data: { name: seed.name, color: seed.color, ambiguous: seed.ambiguous, sortOrder: order },
-      });
+      parent = await db.category
+        .create({ data: { name: seed.name, color: seed.color, ambiguous: seed.ambiguous, sortOrder: order } })
+        .catch(() => db.category.findFirst({ where: { name: seed.name, parentId: null } }));
+      if (!parent) throw new Error(`Could not create category ${seed.name}`);
     }
     let childOrder = 0;
     for (const child of seed.children ?? []) {
       childOrder += 1;
       const exists = await db.category.findFirst({ where: { name: child, parentId: parent.id } });
       if (!exists) {
-        await db.category.create({
-          data: {
-            name: child,
-            parentId: parent.id,
-            color: seed.color,
-            ambiguous: seed.ambiguous,
-            sortOrder: childOrder,
-          },
-        });
+        await db.category
+          .create({
+            data: {
+              name: child,
+              parentId: parent.id,
+              color: seed.color,
+              ambiguous: seed.ambiguous,
+              sortOrder: childOrder,
+            },
+          })
+          .catch(() => null);
       }
     }
   }

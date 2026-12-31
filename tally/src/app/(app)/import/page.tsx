@@ -10,8 +10,8 @@ export default async function ImportPage() {
   await requireAuth();
   const settings = await getSettings();
 
-  // If no apiTokenHash is stored, we display the fallback token
-  const token = settings.apiTokenHash ? "configured (see Settings)" : "tally_secret_token";
+  // Never show a usable default token on screen.
+  const token = settings.apiTokenHash ? "configured (see Settings)" : "create one in Settings";
 
   return (
     <div className="flex flex-col gap-6">

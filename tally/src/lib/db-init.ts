@@ -599,6 +599,8 @@ async function cleanupAndRepairExistingRows(): Promise<void> {
   }
 }
 
+const REPAIR_MARKER = "repair-2026-12-30";
+
 async function runInit(): Promise<void> {
   let existing = null;
   try {
@@ -611,7 +613,14 @@ async function runInit(): Promise<void> {
   }
 
   if (existing) {
-    // Always ensure any newly added categories/subcategories (like Food -> Dessert) exist
+    // Heavy repair runs once per data version (marker row), not on every cold start.
+    const marked = await db.alertRule.findFirst({
+      where: { scope: "data_repair", strategy: REPAIR_MARKER },
+      select: { id: true },
+    });
+    if (marked) return;
+
+    // Ensure any newly added categories/subcategories exist, then repair rows once.
     await ensureReferenceData(db);
     await cleanupAndRepairExistingRows();
 
@@ -632,6 +641,9 @@ async function runInit(): Promise<void> {
     if (legacyFound || !newFoodFound) {
       await migrateTaxonomy(db);
     }
+    await db.alertRule.create({
+      data: { scope: "data_repair", strategy: REPAIR_MARKER, enabled: false, params: "{}" },
+    });
     return;
   }
 

@@ -73,8 +73,7 @@ export function ApiTokenCard({ hasExistingToken }: { hasExistingToken: boolean }
         </div>
       ) : (
         <div className="text-[12.5px] text-muted-foreground bg-muted/50 p-2.5 rounded-md">
-          No custom token generated yet. The default fallback token is{" "}
-          <code className="font-mono text-foreground">tally_secret_token</code>.
+          No token yet. Tap Generate Token, then add it to your iPhone Shortcut.
         </div>
       )}
     </div>
