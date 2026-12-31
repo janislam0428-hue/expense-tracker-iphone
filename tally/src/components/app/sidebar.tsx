@@ -119,7 +119,7 @@ export function Sidebar(props: Props) {
 export function MobileBar(props: Props) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur md:hidden">
+    <div className="sticky top-0 z-30 flex h-[calc(3rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur md:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           className="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-hover"
