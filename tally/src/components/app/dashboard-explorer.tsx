@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dot, Tag } from "@/components/app/tag";
 import { StatCard } from "@/components/app/stat-card";
+import { DashboardScene } from "@/components/city/dashboard-scene";
 import { percentChange } from "@/lib/money";
 import { updateCategoryThresholdQuick } from "@/app/(app)/settings/actions";
 import type {
@@ -209,6 +210,15 @@ export function DashboardExplorer({
     : activeMonthSnapshot.totalMinor;
   const paceVarianceMinor = paceLimitMinor - paceSpentMinor;
 
+  // The scene follows whichever category is being viewed, else the biggest one shown.
+  const sceneCategoryId =
+    selectedCategoryId ??
+    (trendCategoryId !== "all" ? trendCategoryId : null) ??
+    (paceCategoryId !== "all" ? paceCategoryId : null);
+  const sceneName = sceneCategoryId
+    ? spendCategories.find((c) => c.id === sceneCategoryId)?.name
+    : activeHorizon.byCategory[0]?.name;
+
   const handleApplySuggestion = (catId: string, suggestedMinor: number) => {
     const customNote = quickComment.trim();
     startTransition(async () => {
@@ -304,6 +314,8 @@ export function DashboardExplorer({
           </div>
         </section>
       )}
+
+      {sceneName && <DashboardScene name={sceneName} />}
 
       {/* 1. Top Monthly Slicer (To Date & Past Months) + Key Summary Cards */}
       <section aria-labelledby="monthly-slicer-heading" className="flex flex-col gap-4">

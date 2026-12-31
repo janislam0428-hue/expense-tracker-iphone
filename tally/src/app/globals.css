@@ -193,3 +193,27 @@
   75% { opacity: 1; }
   100% { left: var(--door-x); top: var(--door-y); scale: 0.55; opacity: 0; }
 }
+
+/* City: moving scenes on the dashboard. */
+.scene-drive { animation: scene-drive 9s linear infinite; }
+.scene-late { animation-delay: -4.5s; }
+.scene-train { animation: scene-train 11s linear infinite; }
+.scene-cloud { animation: scene-cloud 16s ease-in-out infinite alternate; }
+.scene-fly { animation: scene-fly 7s ease-in infinite; }
+.scene-stroll { animation: scene-stroll 12s linear infinite; }
+@keyframes scene-drive { from { transform: translateX(-110px); } to { transform: translateX(800px); } }
+@keyframes scene-train { from { transform: translateX(800px); } to { transform: translateX(-400px); } }
+@keyframes scene-cloud { to { transform: translateX(90px); } }
+@keyframes scene-fly {
+  0% { transform: translate(-240px, 0); }
+  50% { transform: translate(280px, 0); }
+  100% { transform: translate(830px, -150px); }
+}
+@keyframes scene-stroll { from { left: -10%; } to { left: 105%; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-drive, .scene-train, .scene-cloud, .scene-fly, .scene-stroll { animation: none; }
+  .scene-drive { transform: translateX(420px); }
+  .scene-late { transform: translateX(140px); }
+  .scene-train, .scene-fly { transform: translateX(260px); }
+  .scene-stroll { left: 70%; }
+}
