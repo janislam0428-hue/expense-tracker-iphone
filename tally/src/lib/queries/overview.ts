@@ -1,3 +1,4 @@
+import { YEARLY_BUDGETS } from "@/lib/reference/subcategories";
 import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
@@ -400,9 +401,11 @@ export async function getOverview(settings: AppSettings, now = new Date()) {
       .map(([id, v]) => {
         const c = id ? catById.get(id) : undefined;
         const limitMinor =
-          (id ? resolvedThresholds.get(`${id}::${mKeyForLimits}`)?.limitMinor : undefined) ??
-          c?.monthlyAlertMinor ??
-          settings.alertThresholdMinor;
+          c && c.name in YEARLY_BUDGETS
+            ? 0
+            : ((id ? resolvedThresholds.get(`${id}::${mKeyForLimits}`)?.limitMinor : undefined) ??
+              c?.monthlyAlertMinor ??
+              settings.alertThresholdMinor);
         return {
           id,
           name: c?.name ?? "Uncategorised",
@@ -628,7 +631,8 @@ export async function getOverview(settings: AppSettings, now = new Date()) {
       const tp = zonedParts(tx.occurredAt, zone);
       const dayNum = Math.min(mDaysInMonth, Math.max(1, tp.day));
       const signed = tx.type === "refund" ? -tx.amountMinor : tx.amountMinor;
-      mOverallDaily[dayNum] += signed;
+      const category = spendCategories.find((c) => c.id === tx.categoryId);
+      if (!category || !(category.name in YEARLY_BUDGETS)) mOverallDaily[dayNum] += signed;
 
       if (tx.categoryId && mCatDaily.has(tx.categoryId)) {
         mCatDaily.get(tx.categoryId)![dayNum] += signed;
@@ -643,7 +647,8 @@ export async function getOverview(settings: AppSettings, now = new Date()) {
     const mCategoryPacing: CategoryPacingFlag[] = spendCategories
       .map((c) => {
         const resolved = resolvedThresholds.get(`${c.id}::${mKey}`);
-        const limitMinor = resolved?.limitMinor ?? c.monthlyAlertMinor ?? settings.alertThresholdMinor;
+        const yearly = c.name in YEARLY_BUDGETS;
+        const limitMinor = yearly ? 0 : (resolved?.limitMinor ?? c.monthlyAlertMinor ?? settings.alertThresholdMinor);
         const thresholdComment = resolved?.comment ?? "threshold testing and adjustment";
         const thresholdUpdatedAt = resolved?.updatedAt ?? null;
         const hasCustomLimit = c.monthlyAlertMinor !== null || budgetMap.has(`${c.id}::${mKey}`);
@@ -664,7 +669,7 @@ export async function getOverview(settings: AppSettings, now = new Date()) {
 
         const spentMinor = Math.max(0, running);
         const pctOfLimit = limitMinor > 0 ? Math.round((spentMinor / limitMinor) * 1000) / 10 : 0;
-        const varianceMinor = limitMinor - spentMinor;
+        const varianceMinor = yearly ? 0 : limitMinor - spentMinor;
         const latestTx = mCatLatestTx.get(c.id) ?? null;
         const latestTxDay = latestTx ? zonedParts(latestTx, zone).day : mDaysElapsed;
         const latestTxDateLabel = latestTx ? formatInZone(latestTx, "d MMM", zone) : null;
@@ -678,7 +683,9 @@ export async function getOverview(settings: AppSettings, now = new Date()) {
         let status: "over_limit" | "pacing_flag" | "on_track" = "on_track";
         let flagMessage: string | null = null;
 
-        if (spentMinor > limitMinor) {
+        if (yearly) {
+          // No monthly flag: this one is budgeted per year.
+        } else if (spentMinor > limitMinor) {
           status = "over_limit";
           flagMessage = isCurrentMonth
             ? `Exceeded monthly threshold (${pctOfLimit}% of limit) as of ${latestTxDateLabel ?? "today"}.`
