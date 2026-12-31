@@ -9,10 +9,10 @@ import { Room } from "@/components/city/room";
 
 export const metadata: Metadata = { title: "Inside" };
 
-export default async function RoomPage({ params, searchParams }: PageProps<"/room/[motif]">) {
+export default async function RoomPage({ params }: PageProps<"/room/[motif]">) {
   await requireAuth();
   const { motif } = await params;
-  const { m } = await searchParams;
+  const m: string | undefined = undefined;
   const building = BUILDINGS.find((b) => b.motif === motif);
   if (!building) notFound();
 
@@ -21,7 +21,7 @@ export default async function RoomPage({ params, searchParams }: PageProps<"/roo
   const subcategories = category
     ? await db.category.findMany({ where: { parentId: category.id }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } })
     : [];
-  const asked = typeof m === "string" ? m.split(",") : [];
+  const asked = (m ?? "").split(",");
   const initial = data.months.map((x) => x.key).filter((k) => asked.includes(k));
 
   return (
