@@ -10,6 +10,7 @@ import { BUILDINGS } from "@/lib/city";
 import { PageHeader } from "@/components/app/page-header";
 import { Billboard } from "@/components/city/billboard";
 import { BuildingArt } from "@/components/city/building-art";
+import { EnterLink } from "@/components/city/enter-link";
 
 export const metadata: Metadata = { title: "My city" };
 
@@ -83,8 +84,10 @@ export default async function CityPage() {
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {buildings.map((b) => (
           <li key={b.motif}>
-            <Link
+            <EnterLink
               href={b.category ? `/dashboard?category=${b.category.id}` : "/dashboard"}
+              motif={b.motif}
+              title={b.title}
               className="block overflow-hidden rounded-xl border border-border transition-transform active:scale-[0.98]"
             >
               <BuildingArt motif={b.motif} here={Boolean(home && b.category?.id === home.id)} />
@@ -92,17 +95,17 @@ export default async function CityPage() {
                 <span className="block truncate text-[13.5px] font-medium">{b.title}</span>
                 <span className="tabular block text-[12.5px] text-muted-foreground">{money(b.spentMinor)} this month</span>
               </span>
-            </Link>
+            </EnterLink>
           </li>
         ))}
         <li className="col-span-2 md:col-span-1">
-          <Link href="/settings" className="block overflow-hidden rounded-xl border-2 border-[#c99a24]">
+          <EnterLink href="/settings" motif="vault" title="Expense management centre" className="block overflow-hidden rounded-xl border-2 border-[#c99a24]">
             <BuildingArt motif="vault" />
             <span className="block px-3 py-2">
               <span className="block text-[13.5px] font-medium">Expense management centre</span>
               <span className="block text-[12.5px] text-muted-foreground">Edit spending thresholds</span>
             </span>
-          </Link>
+          </EnterLink>
         </li>
       </ul>
 

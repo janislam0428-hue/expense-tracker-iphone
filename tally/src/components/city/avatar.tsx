@@ -1,20 +1,40 @@
-// "Me": petite, big eyes, long wavy hair. Drawn around (0,0) = the feet.
-export function Avatar({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+// "Me": beret, long wavy hair, trench coat and big eyes, matching the city artwork.
+export function AvatarShapes() {
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path
-        d="M0-50C-13-50-16-39-15-31C-14-27-18-24-15-20C-13-17-17-13-12-10C-9-8-6-11-5-14L5-14C6-11 9-8 12-10C17-13 13-17 15-20C18-24 14-27 15-31C16-39 13-50 0-50Z"
-        fill="#3b2318"
-      />
-      <path d="M-4-16L4-16L9-4L-9-4Z" fill="#e4637c" />
-      <path d="M-4-4V0M4-4V0" stroke="#f3c7a6" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="0" cy="-31" r="12" fill="#f8d3b5" />
-      <path d="M-12-32C-11-46 11-46 12-32C6-33 1-37-1-41C-3-36-7-33-12-32Z" fill="#3b2318" />
-      <ellipse cx="-4.6" cy="-29" rx="2.9" ry="3.5" fill="#2a1a12" />
-      <ellipse cx="4.6" cy="-29" rx="2.9" ry="3.5" fill="#2a1a12" />
-      <circle cx="-3.6" cy="-30.4" r="1.2" fill="#fff" />
-      <circle cx="5.6" cy="-30.4" r="1.2" fill="#fff" />
-      <path d="M-2.5-23.5Q0-21.5 2.5-23.5" stroke="#b4475a" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+    <g stroke="#3a2a22" strokeWidth="0.9" strokeLinejoin="round">
+      {/* hair behind */}
+      <path d="M0-55C-13-55-18-45-17-35C-16-30-21-26-17-22C-15-18-19-14-13-12C-9-11-7-14-6-17H6C7-14 9-11 13-12C19-14 15-18 17-22C21-26 16-30 17-35C18-45 13-55 0-55Z" fill="#3b2f2e" />
+      {/* boots, dress, coat */}
+      <path d="M-5-4v4h4v-4M1-4v4h4v-4" fill="#7a5238" />
+      <path d="M-7-22H7L9-4H-9Z" fill="#4a332b" />
+      <path d="M-7-23L-12-4H-4L-2-22ZM7-23L12-4H4L2-22Z" fill="#e3c9a0" />
+      <path d="M-7-22Q-13-18-14-9L-11-8L-6-18M7-22Q13-18 14-9L11-8L6-18" fill="#e3c9a0" />
+      <path d="M-5-23Q0-18 5-23L4-25H-4Z" fill="#5a3d31" />
+      {/* bag */}
+      <path d="M6-19L11-12" fill="none" />
+      <path d="M8-13h8v7q-4 2-8 0Z" fill="#3f302c" />
+      {/* face, fringe, beret */}
+      <ellipse cx="0" cy="-35" rx="12" ry="11.5" fill="#f9dcc0" />
+      <path d="M-12-35C-13-49 11-51 12-36C7-38 3-42 2-46C-1-40-6-37-12-35Z" fill="#3b2f2e" />
+      <path d="M-15-47C-15-58 12-62 16-50C18-44 12-44 4-47C-4-49-14-42-15-47Z" fill="#33292b" />
+      <path d="M5-57l2-3" fill="none" strokeWidth="1.6" />
+      <g stroke="none">
+        <ellipse cx="-4.8" cy="-33" rx="2.7" ry="3.3" fill="#2a1a14" />
+        <ellipse cx="4.8" cy="-33" rx="2.7" ry="3.3" fill="#2a1a14" />
+        <circle cx="-3.9" cy="-34.3" r="1.1" fill="#fff" />
+        <circle cx="5.7" cy="-34.3" r="1.1" fill="#fff" />
+        <circle cx="-8" cy="-29" r="1.7" fill="#f2a9a0" />
+        <circle cx="8" cy="-29" r="1.7" fill="#f2a9a0" />
+      </g>
+      <path d="M-2-28Q0-26.3 2-28" fill="none" />
     </g>
+  );
+}
+
+export function Avatar({ className }: { className?: string }) {
+  return (
+    <svg viewBox="-22 -62 44 64" className={className} aria-hidden="true">
+      <AvatarShapes />
+    </svg>
   );
 }
