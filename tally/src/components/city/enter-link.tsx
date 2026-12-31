@@ -8,7 +8,7 @@ import type { Motif } from "@/lib/city";
 import { AvatarBack } from "./avatar";
 
 /** Where each building's entrance is, as percentages of its picture. */
-const DURATION_MS = 1300;
+const DURATION_MS = 1200;
 
 type Props = { href: string; motif: Motif; title: string; className?: string; children: ReactNode };
 
@@ -22,6 +22,7 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
 
   useEffect(() => {
     if (!entering) return;
+    router.prefetch(href);
     const timer = setTimeout(() => router.push(href), DURATION_MS);
     // Also runs when the page is hidden, so the overlay is gone when you come back.
     return () => {
@@ -47,12 +48,16 @@ export function EnterLink({ href, motif, title, className, children }: Props) {
             <button
               type="button"
               onClick={() => router.push(href)}
-              className="city-fade fixed inset-0 z-50 overflow-hidden bg-[#f4f4f5]"
+              className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#f4f4f5]"
               aria-label={`Opening ${title}. Tap to skip.`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/city/${motif}.svg`} alt="" className="city-zoom absolute top-1/2 left-1/2 w-[min(100vw,640px)] -translate-x-1/2 -translate-y-1/2" />
-              <AvatarBack className="city-back absolute bottom-[8%] left-1/2 h-[30%] -translate-x-1/2" />
+              {/* One layer: the building grows with me in front of it, then both fade away. */}
+              <span className="city-enter relative block w-[min(130vw,760px)] shrink-0">
+                {/* The same picture as on the map, so it is already loaded. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/city/${motif}-lot.svg`} alt="" width={453} height={340} className="block h-auto w-full" />
+                <AvatarBack className="absolute bottom-[2%] left-[41%] h-[34%] w-[18%]" />
+              </span>
             </button>,
             document.body,
           )
