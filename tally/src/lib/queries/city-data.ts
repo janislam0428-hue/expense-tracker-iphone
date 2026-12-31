@@ -39,7 +39,7 @@ export async function getCityData(settings: AppSettings) {
   const spend = o.spendCategories.filter((c) => !alias.has(c.id) || c.id === misc?.id);
   const known = new Set(spend.map((c) => c.id));
 
-  const records: CityRecord[] = rows
+  const records: CityRecord[] = (rows as any[])
     .map((t) => ({
       id: t.id,
       cat: alias.get(t.categoryId!) ?? t.categoryId!,
