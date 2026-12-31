@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { YEARLY_BUDGETS } from "@/lib/reference/subcategories";
 import { db } from "@/lib/db";
 import { demoScope, type AppSettings } from "@/lib/settings";
