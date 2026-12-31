@@ -24,7 +24,7 @@ export function remapCategory(category: string, subcategory?: string): { categor
     return (subcategory && FROM_PERSONAL[subcategory]) || { category: OTHER_PERSONAL, subcategory };
   }
   if (category === "Gift") return { category: MISC, subcategory: subcategory ?? "Gift" };
-  if (category === "Transfers to People" || category === "Fees & Charges") return { category: MISC, subcategory: "Others" };
+  if (category === "Transfers to People" || category === "Fees & Charges" || category === "Other") return { category: MISC, subcategory: "Others" };
   if (category === "Subscription" && subcategory) {
     return { category, subcategory: SUBSCRIPTION_SUBS[subcategory] ?? subcategory };
   }

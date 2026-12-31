@@ -27,7 +27,6 @@ export const CATEGORY_SEEDS: CategorySeed[] = [
   { name: "Travel Expense", color: "blue", ambiguous: true, children: ["Flights", "Accommodation", "Trip transport", "Trip meals", "Trip activities"] },
   { name: "Money Received", color: "green", ambiguous: false },
   { name: "Top ups & Transfers", color: "gray", ambiguous: false },
-  { name: "Other", color: "gray", ambiguous: true },
 ];
 
 export type PurposeSeed = { name: string; color: TagColor; shortcutKey: string };

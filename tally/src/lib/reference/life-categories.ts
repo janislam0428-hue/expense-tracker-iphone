@@ -2,10 +2,10 @@ import type { Db } from "@/lib/db-client";
 import { ensureReferenceData } from "./ensure";
 import { MISC, remapCategory } from "./remap";
 
-const RETIRED = ["Gift", "Transfers to People", "Fees & Charges"];
+const RETIRED = ["Gift", "Transfers to People", "Fees & Charges", "Other"];
 
 /**
- * Gift becomes Miscellaneous; "Transfers to People" and "Fees & Charges" move into its "Others";
+ * Gift becomes Miscellaneous; "Transfers to People", "Fees & Charges" and "Other" move into its "Others";
  * subscriptions are regrouped. Only category links change, nothing is deleted. Safe to run twice.
  */
 export async function tidyLifeCategories(db: Db) {
