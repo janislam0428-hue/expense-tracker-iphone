@@ -183,7 +183,7 @@ export function CityMap({
               {buildings.map((b) => {
                 const spot = point(LOTS[b.motif]);
                 const vault = b.motif === "vault";
-                const href = vault ? "/settings" : b.category ? `/dashboard?category=${b.category.id}` : "/dashboard";
+                const href = vault ? "/settings" : `/room/${b.motif}`;
                 return (
                   <div key={b.motif} className="pointer-events-none absolute" style={{ left: spot.x - 227, top: spot.y - 188, width: 453, height: 340, zIndex: LOTS[b.motif][1] * 2 }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -233,7 +233,7 @@ export function CityMap({
 
       {chosenBuilding ? (
         <EnterLink
-          href={chosenBuilding.motif === "vault" ? "/settings" : chosenBuilding.category ? `/dashboard?category=${chosenBuilding.category.id}` : "/dashboard"}
+          href={chosenBuilding.motif === "vault" ? "/settings" : `/room/${chosenBuilding.motif}`}
           motif={chosenBuilding.motif}
           title={chosenBuilding.title}
           className="rounded-xl bg-foreground py-3 text-center text-[14px] font-medium text-background"
