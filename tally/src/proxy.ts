@@ -16,5 +16,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Everything except the login page, the phone webhook (bearer token, Phase 3),
   // Next.js internals and static files.
-  matcher: ["/((?!login|api/ingest|_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest.webmanifest|robots.txt).*)"],
+  matcher: ["/((?!login|api/ingest|_next/static|_next/image|favicon.ico|icon.svg|apple-icon|apple-touch-icon.png|icon-192.png|icon-512.png|manifest.webmanifest|robots.txt).*)"],
 };

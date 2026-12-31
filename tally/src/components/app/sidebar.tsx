@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowDownToLine,
+  Building2,
   Inbox,
   LayoutGrid,
   LineChart,
@@ -20,7 +21,8 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { signOut } from "@/app/(app)/actions";
 
 const NAV = [
-  { href: "/", label: "Dashboard", Icon: LayoutGrid },
+  { href: "/", label: "My city", Icon: Building2 },
+  { href: "/dashboard", label: "Dashboard", Icon: LayoutGrid },
   { href: "/transactions", label: "Transactions", Icon: Rows3 },
   { href: "/import", label: "Import", Icon: ArrowDownToLine },
   { href: "/review", label: "To confirm", Icon: Inbox, badge: true },

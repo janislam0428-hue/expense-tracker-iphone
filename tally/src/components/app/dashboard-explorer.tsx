@@ -86,6 +86,7 @@ export function DashboardExplorer({
   daysSinceImport,
   lastImportFormatted,
   importOverdue,
+  initialCategoryId = null,
 }: {
   currency: string;
   zone?: string;
@@ -106,6 +107,8 @@ export function DashboardExplorer({
   daysSinceImport: number | null;
   lastImportFormatted: string | null;
   importOverdue: boolean;
+  /** Set when you arrive by tapping a building in the city. */
+  initialCategoryId?: string | null;
 }) {
   // 1. Selected Month Slicer state (defaults to current month, can switch to any past month e.g. Sept 2026)
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(
@@ -118,14 +121,14 @@ export function DashboardExplorer({
   // 2. Horizon & Category Breakdown state
   const [period, setPeriod] = useState<PeriodKey>("month");
   const [viewMode, setViewMode] = useState<"both" | "category" | "subcategory">("both");
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(initialCategoryId);
 
   // 3. WoW / MoM Trend Chart & Category Slicer state
   const [trendMode, setTrendMode] = useState<"mom" | "wow">("mom");
-  const [trendCategoryId, setTrendCategoryId] = useState<string>("all");
+  const [trendCategoryId, setTrendCategoryId] = useState<string>(initialCategoryId ?? "all");
 
   // 4. Recorded Date vs Monthly Threshold category filter
-  const [paceCategoryId, setPaceCategoryId] = useState<string>("all");
+  const [paceCategoryId, setPaceCategoryId] = useState<string>(initialCategoryId ?? "all");
   const [pending, startTransition] = useTransition();
 
   const activeMonthSnapshot =

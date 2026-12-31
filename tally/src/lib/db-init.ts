@@ -1,4 +1,6 @@
 import "server-only";
+import { remapCategory } from "@/lib/reference/remap";
+import { splitPersonalExpense } from "@/lib/reference/split-categories";
 import { createClient } from "@libsql/client";
 import { db } from "./db";
 import { cleanEnv } from "./db-client";
@@ -335,6 +337,7 @@ async function cleanupAndRepairExistingRows(): Promise<void> {
         isKeywordFallback?: boolean;
       } | null;
       if (!hint) return { categoryId: null, subcategoryId: null, isKeywordFallback: false };
+      Object.assign(hint, remapCategory(hint.category, hint.subcategory));
       const parent = allCategories.find((c) => c.name === hint.category && !c.parentId) ?? null;
       const child =
         parent && hint.subcategory
@@ -600,6 +603,16 @@ async function cleanupAndRepairExistingRows(): Promise<void> {
 }
 
 const REPAIR_MARKER = "repair-2026-12-30";
+const SPLIT_MARKER = "split-2026-12-31";
+
+/** Runs once. Never from a Vercel preview, which can share the live database. */
+async function runCategorySplit(): Promise<void> {
+  if (process.env.VERCEL_ENV === "preview") return;
+  const done = await db.alertRule.findFirst({ where: { scope: "data_repair", strategy: SPLIT_MARKER }, select: { id: true } });
+  if (done) return;
+  await splitPersonalExpense(db);
+  await db.alertRule.create({ data: { scope: "data_repair", strategy: SPLIT_MARKER, enabled: false, params: "{}" } });
+}
 
 async function runInit(): Promise<void> {
   let existing = null;
@@ -613,6 +626,8 @@ async function runInit(): Promise<void> {
   }
 
   if (existing) {
+    await runCategorySplit();
+
     // Heavy repair runs once per data version (marker row), not on every cold start.
     const marked = await db.alertRule.findFirst({
       where: { scope: "data_repair", strategy: REPAIR_MARKER },

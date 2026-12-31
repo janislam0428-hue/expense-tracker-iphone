@@ -1,98 +1,120 @@
 import type { Metadata } from "next";
-import { requireAuth } from "@/lib/auth/session";
 import Link from "next/link";
-import { ArrowDownToLine } from "lucide-react";
-import { getSettings } from "@/lib/settings";
+import { requireAuth } from "@/lib/auth/session";
+import { db } from "@/lib/db";
+import { demoScope, getSettings } from "@/lib/settings";
 import { getOverview } from "@/lib/queries/overview";
+import { formatMoney } from "@/lib/money";
 import { formatInZone } from "@/lib/time";
+import { BUILDINGS } from "@/lib/city";
 import { PageHeader } from "@/components/app/page-header";
-import { TxListHeader, TxRow } from "@/components/app/tx-row";
-import { EmptyState } from "@/components/app/empty-state";
-import { DashboardExplorer } from "@/components/app/dashboard-explorer";
-import { Button } from "@/components/ui/button";
+import { Billboard } from "@/components/city/billboard";
+import { BuildingArt } from "@/components/city/building-art";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "My city" };
 
-export default async function DashboardPage() {
+export default async function CityPage() {
   await requireAuth();
   const settings = await getSettings();
-  const o = await getOverview(settings);
-  const cur = settings.currency;
-  const zone = settings.timezone;
-  const monthName = formatInZone(o.month.start, "MMMM yyyy", zone);
-  const importOverdue = o.daysSinceImport === null || o.daysSinceImport >= 7;
-  const hasAny = o.recent.length > 0 || o.pending > 0 || o.horizons.year.totalMinor > 0;
+  const [o, totals] = await Promise.all([
+    getOverview(settings),
+    // All-time totals, to find the area you have "lived in" the most.
+    db.transaction.groupBy({
+      by: ["categoryId", "type"],
+      where: {
+        ...demoScope(settings),
+        type: { in: ["expense", "refund"] },
+        purposeStatus: { in: ["auto", "confirmed"] },
+        duplicateOfId: null,
+      },
+      _sum: { amountMinor: true },
+      _min: { occurredAt: true },
+    }),
+  ]);
+  const money = (v: number) => formatMoney(v, settings.currency, { decimals: false });
+
+  const lifetime = new Map<string, number>();
+  let since: Date | null = null;
+  for (const row of totals) {
+    const first = row._min.occurredAt;
+    if (first && (!since || first < since)) since = first;
+    if (!row.categoryId) continue;
+    const signed = (row.type === "refund" ? -1 : 1) * (row._sum.amountMinor ?? 0);
+    lifetime.set(row.categoryId, (lifetime.get(row.categoryId) ?? 0) + signed);
+  }
+  const home = o.spendCategories
+    .map((c) => ({ id: c.id, name: c.name, total: lifetime.get(c.id) ?? 0 }))
+    .sort((a, b) => b.total - a.total)
+    .find((c) => c.total > 0);
+
+  const current = o.monthlySnapshots[0];
+  const spent = new Map(current?.categoryPacing.map((c) => [c.categoryId, c.spentMinor]));
+  const buildings = BUILDINGS.map((b) => {
+    const category = b.names.map((n) => o.spendCategories.find((c) => c.name === n)).find(Boolean);
+    return { ...b, category, spentMinor: category ? (spent.get(category.id) ?? 0) : 0 };
+  });
+  const shown = new Set(buildings.map((b) => b.category?.id));
+  const elsewhere = o.spendCategories.filter((c) => !shown.has(c.id));
+
+  const months = o.monthlySnapshots.map((m) => ({
+    key: m.monthKey,
+    label: m.shortLabel,
+    soFar: m.isCurrentMonth,
+    top: m.categoryPacing
+      .filter((c) => c.spentMinor > 0)
+      .sort((a, b) => b.spentMinor - a.spentMinor)
+      .slice(0, 5)
+      .map((c) => ({ id: c.categoryId, name: c.name, spentMinor: c.spentMinor, limitMinor: c.limitMinor })),
+  }));
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title="Dashboard"
-        description={`${monthName}, day ${o.elapsed} of ${o.daysInMonth}`}
-        actions={
-          <Button asChild variant={importOverdue ? "default" : "outline"} size="lg">
-            <Link href="/import">
-              <ArrowDownToLine aria-hidden />
-              Import
+    <div className="flex flex-col gap-6">
+      <PageHeader title="My city" description="Tap a building to open its dashboard." />
+
+      <Billboard months={months} currency={settings.currency} />
+
+      {home && since ? (
+        <p className="rounded-lg bg-muted px-4 py-3 text-[14px]">
+          Since {formatInZone(since, "d MMM yyyy", settings.timezone)} you have lived mostly in{" "}
+          <span className="font-semibold">{home.name}</span> ({money(home.total)}).
+        </p>
+      ) : null}
+
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {buildings.map((b) => (
+          <li key={b.motif}>
+            <Link
+              href={b.category ? `/dashboard?category=${b.category.id}` : "/dashboard"}
+              className="block overflow-hidden rounded-xl border border-border transition-transform active:scale-[0.98]"
+            >
+              <BuildingArt motif={b.motif} here={Boolean(home && b.category?.id === home.id)} />
+              <span className="block px-3 py-2">
+                <span className="block truncate text-[13.5px] font-medium">{b.title}</span>
+                <span className="tabular block text-[12.5px] text-muted-foreground">{money(b.spentMinor)} this month</span>
+              </span>
             </Link>
-          </Button>
-        }
-      />
+          </li>
+        ))}
+        <li className="col-span-2 md:col-span-1">
+          <Link href="/settings" className="block overflow-hidden rounded-xl border-2 border-[#c99a24]">
+            <BuildingArt motif="vault" />
+            <span className="block px-3 py-2">
+              <span className="block text-[13.5px] font-medium">Expense management centre</span>
+              <span className="block text-[12.5px] text-muted-foreground">Edit spending thresholds</span>
+            </span>
+          </Link>
+        </li>
+      </ul>
 
-      {!hasAny ? (
-        <EmptyState
-          icon={<ArrowDownToLine />}
-          title="No transactions yet"
-          action={
-            <Button asChild>
-              <Link href="/import">Import your first screenshots</Link>
-            </Button>
-          }
-        >
-          Start with a screenshot of your Octopus card in Wallet. PayMe arrives on its own once email import is set up. You can
-          also switch demo data on in Settings to see how everything works.
-        </EmptyState>
-      ) : (
-        <>
-          <DashboardExplorer
-            currency={cur}
-            zone={zone}
-            monthName={monthName}
-            currentMonthKey={o.currentMonthKey}
-            elapsed={o.elapsed}
-            daysInMonth={o.daysInMonth}
-            daysRemainingInMonth={o.daysRemainingInMonth}
-            isEndOfMonthReminderDue={o.isEndOfMonthReminderDue}
-            horizons={o.horizons}
-            weeklySeries={o.weeklySeries}
-            monthlySeries={o.monthlySeries}
-            monthlySnapshots={o.monthlySnapshots}
-            thresholdLogs={o.thresholdLogs}
-            spendCategories={o.spendCategories}
-            pendingCount={o.pending}
-            pendingTotalMinor={o.pendingTotalMinor}
-            daysSinceImport={o.daysSinceImport}
-            lastImportFormatted={o.lastImportAt ? formatInZone(o.lastImportAt, "EEE d MMM", zone) : null}
-            importOverdue={importOverdue}
-          />
-
-          <section aria-labelledby="recent">
-            <div className="mb-2 flex items-baseline justify-between">
-              <h2 id="recent" className="text-[15px] font-medium">
-                Recent confirmed transactions
-              </h2>
-              <Link href="/transactions" className="text-[13px] text-muted-foreground hover:text-foreground">
-                View all
-              </Link>
-            </div>
-            <TxListHeader />
-            <ul className="divide-y divide-border">
-              {o.recent.map((t) => (
-                <TxRow key={t.id} tx={t} zone={zone} />
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
+      {elsewhere.length ? (
+        <nav aria-label="Other categories" className="flex flex-wrap gap-2">
+          {elsewhere.map((c) => (
+            <Link key={c.id} href={`/dashboard?category=${c.id}`} className="rounded-full border border-border px-3 py-1.5 text-[12.5px]">
+              {c.name} {money(spent.get(c.id) ?? 0)}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
     </div>
   );
 }
