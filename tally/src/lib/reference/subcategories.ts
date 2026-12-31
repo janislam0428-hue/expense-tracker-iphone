@@ -1,5 +1,8 @@
 export const MONTHLY_TOTAL_SPENDING_CAP_HKD = 5000;
 
+/** Budgeted per year (HK$) instead of per month, and left out of the monthly threshold. */
+export const YEARLY_BUDGETS: Record<string, number> = { "Travel Expense": 40000 };
+
 export const CATEGORY_SUBCATEGORIES = {
   "Coffee & Cafe": ["Coffee", "Cafe", "Cafe Hopping", "Cafe food / home coffee"],
   "Bar & Wine": ["Bar Hopping", "Wine"],
