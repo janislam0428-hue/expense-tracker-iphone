@@ -27,7 +27,7 @@ export async function getCityData(settings: AppSettings) {
       orderBy: { occurredAt: "desc" },
       select: {
         id: true, categoryId: true, occurredAt: true, amountMinor: true, type: true, merchant: true,
-        subcategoryId: true, paymentSource: { select: { name: true } },
+        subcategoryId: true, source: { select: { name: true } },
       },
     }),
   ]);
@@ -47,7 +47,7 @@ export async function getCityData(settings: AppSettings) {
       amount: (t.type === "refund" ? -1 : 1) * t.amountMinor,
       merchant: t.merchant,
       sub: t.subcategoryId,
-      source: t.paymentSource?.name ?? null,
+      source: t.source.name,
     }))
     .filter((r) => known.has(r.cat));
 

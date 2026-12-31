@@ -378,7 +378,7 @@ export function SettingsForm(p: Props) {
       </section>
 
       <div>
-        <Button type="submit" size="lg" disabled={pending || isOverCap}>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
           Save settings
         </Button>
