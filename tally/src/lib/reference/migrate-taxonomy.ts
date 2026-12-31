@@ -2,25 +2,26 @@ import type { Db } from "@/lib/db-client";
 import { CATEGORY_SEEDS } from "./catalog";
 import { classifyMerchant, type Classification } from "./classify";
 import { ensureReferenceData } from "./ensure";
+import { OTHER_PERSONAL, remapCategory } from "./remap";
 
 export const LEGACY_CATEGORIES: Record<string, Classification> = {
   Dining: { category: "Food" },
-  Shopping: { category: "Personal Expense" },
-  "Beauty & Cosmetics": { category: "Personal Expense" },
-  "Department Stores": { category: "Personal Expense" },
-  "Online Marketplace": { category: "Personal Expense" },
-  Entertainment: { category: "Personal Expense", subcategory: "Leisure activities" },
-  Health: { category: "Personal Expense", subcategory: "Health & supplements" },
+  Shopping: { category: OTHER_PERSONAL },
+  "Beauty & Cosmetics": { category: OTHER_PERSONAL },
+  "Department Stores": { category: OTHER_PERSONAL },
+  "Online Marketplace": { category: OTHER_PERSONAL },
+  Entertainment: { category: OTHER_PERSONAL, subcategory: "Leisure activities" },
+  Health: { category: OTHER_PERSONAL, subcategory: "Health & supplements" },
   Subscriptions: { category: "Subscription" },
   Utilities: { category: "Bills", subcategory: "Utilities" },
   "Phone & Internet": { category: "Bills" },
-  Education: { category: "Personal Expense", subcategory: "Learning & development" },
+  Education: { category: OTHER_PERSONAL, subcategory: "Learning & development" },
   "Gifts & Red Packets": { category: "Gift" },
   Travel: { category: "Travel Expense" },
 };
 
 const RENAME = {
-  Dining: "Food", Shopping: "Personal Expense", Subscriptions: "Subscription",
+  Dining: "Food", Shopping: OTHER_PERSONAL, Subscriptions: "Subscription",
   Utilities: "Bills", "Gifts & Red Packets": "Gift", Travel: "Travel Expense",
 };
 const TRANSIT = new Set(["MTR", "Bus", "Minibus", "Ferry", "Tram"]);
@@ -65,7 +66,8 @@ export async function migrateTaxonomy(db: Db) {
         else if (subName === "Taxi") subName = "Taxi/Uber";
       }
       // "Clothing" cannot tell us work vs leisure; do not guess.
-      const hint = classifyMerchant(merchant);
+      const found = classifyMerchant(merchant);
+      const hint = found ? remapCategory(found.category, found.subcategory) : null;
       const targetChild = child(target.id, subName) ??
         child(target.id, mapped.subcategory) ??
         (hint?.category === target.name ? child(target.id, hint.subcategory) : undefined);

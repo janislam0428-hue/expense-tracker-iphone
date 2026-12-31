@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/db-client";
+import { remapCategory } from "@/lib/reference/remap";
 import { decideReview } from "@/lib/review/rules";
 import { normalizeMerchant, shortHash } from "@/lib/text";
 import { formatMoney } from "@/lib/money";
@@ -556,6 +557,9 @@ export async function ingestNotificationRecord(
       hint = webOrKeyword;
     }
   }
+
+  // Translate older category names into the city categories.
+  if (hint) hint = { ...hint, ...remapCategory(hint.category, hint.subcategory) };
 
   if (!categoryId) {
     const categories = await db.category.findMany({ where: { archived: false } });

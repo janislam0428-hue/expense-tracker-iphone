@@ -179,3 +179,17 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* City: walking into a building. The zoom waits until she reaches the door. */
+.city-fade { animation: city-fade 0.2s ease-out both; }
+.city-zoom { transform-origin: var(--door-x) var(--door-y); animation: city-zoom 0.65s 0.85s ease-in forwards; }
+.city-walk { left: 50%; top: 100%; animation: city-walk 1.25s ease-in-out forwards; }
+@keyframes city-fade { from { opacity: 0; } }
+@keyframes city-zoom { to { transform: scale(3.2); opacity: 0.25; } }
+@keyframes city-walk {
+  0% { left: 50%; top: 104%; margin-top: 0; scale: 1; opacity: 1; }
+  20%, 60% { margin-top: -6px; }
+  40%, 80% { margin-top: 0; }
+  75% { opacity: 1; }
+  100% { left: var(--door-x); top: var(--door-y); scale: 0.55; opacity: 0; }
+}

@@ -3,6 +3,7 @@
 import type { Db } from "@/lib/db-client";
 import { decideReview } from "@/lib/review/rules";
 import { loadRefMaps } from "@/lib/reference/ensure";
+import { remapCategory } from "@/lib/reference/remap";
 import { addZonedDays } from "@/lib/time";
 import { demoFingerprint, generateDemo } from "./generate";
 
@@ -35,7 +36,8 @@ export async function loadDemoData(db: Db, now = new Date()) {
   });
 
   let needsReview = 0;
-  const rows = transactions.map((t, i) => {
+  const rows = transactions.map((raw, i) => {
+    const t = raw.category ? { ...raw, ...remapCategory(raw.category, raw.subcategory ?? undefined) } : raw;
     const cat = t.category ? refs.category(t.category, t.subcategory) : null;
     const parentCat = t.category ? refs.category(t.category) : null;
     const hasRule = [...rulePatterns].some((p) => t.merchantNormalized.includes(p));
@@ -81,7 +83,8 @@ export async function loadDemoData(db: Db, now = new Date()) {
     await db.transaction.createMany({ data: rows.slice(i, i + 400) });
   }
 
-  for (const r of rules) {
+  for (const raw of rules) {
+    const r = { ...raw, ...remapCategory(raw.category, raw.subcategory) };
     const cat = refs.category(r.category, r.subcategory);
     await db.merchantRule.create({
       data: {

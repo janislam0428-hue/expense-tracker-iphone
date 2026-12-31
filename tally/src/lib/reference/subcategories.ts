@@ -1,7 +1,8 @@
 export const MONTHLY_TOTAL_SPENDING_CAP_HKD = 5000;
 
 export const CATEGORY_SUBCATEGORIES = {
-  "Personal Expense": ["Coffee", "Cafe Hopping", "Bar Hopping"],
+  "Coffee & Cafe": ["Coffee", "Cafe", "Cafe Hopping", "Cafe food / home coffee"],
+  "Bar & Wine": ["Bar Hopping", "Wine"],
   Gift: ["Birthday Dinner"],
 } as const;
 
@@ -28,7 +29,7 @@ export const SUBCATEGORY_RULES: SubcategoryRule[] = [
     ],
   },
   {
-    parentCategory: "Personal Expense",
+    parentCategory: "Bar & Wine",
     subcategory: "Bar Hopping",
     keywords: [
       "bar",
@@ -54,7 +55,7 @@ export const SUBCATEGORY_RULES: SubcategoryRule[] = [
     ],
   },
   {
-    parentCategory: "Personal Expense",
+    parentCategory: "Coffee & Cafe",
     subcategory: "Cafe Hopping",
     keywords: [
       "cafe",
@@ -81,7 +82,7 @@ export const SUBCATEGORY_RULES: SubcategoryRule[] = [
     ],
   },
   {
-    parentCategory: "Personal Expense",
+    parentCategory: "Coffee & Cafe",
     subcategory: "Coffee",
     keywords: [
       "coffee",
