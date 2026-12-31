@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  ArrowDownToLine,
+  
   Building2,
   Inbox,
   LayoutGrid,
-  LineChart,
+  
   LogOut,
   Menu,
   Rows3,
@@ -24,9 +24,7 @@ const NAV = [
   { href: "/", label: "My city", Icon: Building2 },
   { href: "/dashboard", label: "Dashboard", Icon: LayoutGrid },
   { href: "/transactions", label: "Transactions", Icon: Rows3 },
-  { href: "/import", label: "Import", Icon: ArrowDownToLine },
   { href: "/review", label: "To confirm", Icon: Inbox, badge: true },
-  { href: "/insights", label: "Insights", Icon: LineChart },
   { href: "/settings", label: "Settings", Icon: Settings2 },
 ] as const;
 
