@@ -15,7 +15,7 @@ const monthLabel = (key: string) =>
 
 /** Everything the city, the rooms and the expense centre draw from. */
 export async function getCityData(settings: AppSettings) {
-  const [o, rows] = await Promise.all([
+  const [o, rows]: any[] = await Promise.all([
     getOverview(settings),
     db.transaction.findMany({
       where: {
