@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Avatar } from "@/components/city/avatar";
 import { Billboard } from "@/components/city/billboard";
@@ -16,10 +17,10 @@ export type CityCategory = {
 };
 
 /* Lots sit on an isometric lattice, grouped by type around the billboard. */
-const DX = 208;
-const DY = 120;
+const DX = 244;
+const DY = 141;
 const WIDTH = 6 * DX + 460;
-const HEIGHT = 1260;
+const HEIGHT = 230 + 7 * DY + 200;
 const LOTS: Record<Motif, [number, number]> = {
   // food and drink
   coffee: [2, 1], bar: [1, 2], food: [0, 3], groceries: [1, 4],
@@ -28,11 +29,15 @@ const LOTS: Record<Motif, [number, number]> = {
   // travel and transport
   mtr: [0, 5], airport: [1, 6],
   // bills and everyday life
-  bills: [6, 5], subscription: [5, 6], gift: [4, 7], gathering: [2, 7],
+  bills: [6, 5], subscription: [5, 6], misc: [4, 7], gathering: [2, 7],
   vault: [3, 8],
 };
 const point = ([u, v]: [number, number]) => ({ x: 230 + u * DX, y: 230 + (v - 1) * DY });
 const PLAZA = point([3, 4]);
+/* My life themes: a name over each district. */
+const THEMES: Array<[string, number, number]> = [
+  ["Eat & drink", 0.6, 0.55], ["Style & self-care", 5.4, 0.55], ["On the move", 0.2, 7.3], ["Home & growth", 5.8, 7.3],
+];
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 1.2;
 const clamp = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
@@ -158,7 +163,7 @@ export function CityMap({
       <div className="relative">
         <div
           ref={view}
-          className="h-[68dvh] min-h-[380px] touch-pan-x touch-pan-y overflow-auto rounded-xl border border-border bg-[#b9c2b0]"
+          className="h-[68dvh] min-h-[380px] touch-pan-x touch-pan-y overflow-auto rounded-xl border border-border bg-[#f7f7f8]"
           onTouchStart={(e) => {
             if (e.touches.length === 2) pinch.current = { distance: gap(e), zoom };
           }}
@@ -170,6 +175,11 @@ export function CityMap({
           <div className="relative overflow-hidden" style={{ width: WIDTH * zoom, height: HEIGHT * zoom }}>
             <div className="absolute top-0 left-0 origin-top-left" style={{ width: WIDTH, height: HEIGHT, transform: `scale(${zoom})` }}>
               <Streets />
+              {THEMES.map(([name, u, v]) => (
+                <span key={name} className="absolute -translate-x-1/2 text-[30px] font-light tracking-wide whitespace-nowrap text-[#55565e]" style={{ left: point([u, v]).x, top: point([u, v]).y }}>
+                  {name}
+                </span>
+              ))}
               {buildings.map((b) => {
                 const spot = point(LOTS[b.motif]);
                 const vault = b.motif === "vault";
@@ -186,14 +196,16 @@ export function CityMap({
                     >
                       <span className="sr-only">{b.title}</span>
                     </EnterLink>
-                    <span className="absolute bottom-[50px] left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3 py-1 text-[17px] font-semibold whitespace-nowrap text-white">
+                    <span className="absolute bottom-[50px] left-1/2 -translate-x-1/2 rounded-full border border-[#dcdde1] bg-white/95 px-3 py-1 text-[17px] font-medium whitespace-nowrap text-[#2c2b30]">
                       {vault ? b.title : `${b.title} · ${money(b.value)}`}
                     </span>
                   </div>
                 );
               })}
               <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: PLAZA.x, top: PLAZA.y - 20, width: 470, zIndex: 9 }}>
-                <Billboard period={period} top={ranked.slice(0, 5)} total={total} currency={currency} />
+                <Link href="/dashboard" aria-label="Open all charts" className="block">
+                  <Billboard period={period} top={ranked.slice(0, 5)} total={total} currency={currency} />
+                </Link>
               </div>
               <Avatar
                 className="pointer-events-none absolute h-24 drop-shadow-lg transition-all duration-1000 ease-in-out motion-reduce:transition-none"
@@ -230,6 +242,10 @@ export function CityMap({
         </EnterLink>
       ) : null}
 
+      <Link href="/dashboard" className="rounded-xl border border-border py-3 text-center text-[14px] font-medium">
+        Billboard: all trends, subcategories and threshold charts
+      </Link>
+
       {biggest ? (
         <p className="rounded-lg bg-muted px-4 py-3 text-[14px]">
           {period}: you have lived mostly in <span className="font-semibold">{biggest.category?.name}</span> ({money(biggest.value)}).
@@ -252,7 +268,7 @@ function Streets() {
   }
   return (
     <svg width={WIDTH} height={HEIGHT} className="absolute inset-0" aria-hidden="true" fill="none">
-      <g stroke="#7d8490" strokeWidth="26">{lines}</g>
+      <g stroke="#e4e6e9" strokeWidth="26">{lines}</g>
       <g stroke="#fff" strokeWidth="3" strokeDasharray="18 16">{lines}</g>
     </svg>
   );

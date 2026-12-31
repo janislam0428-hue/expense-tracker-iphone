@@ -574,9 +574,9 @@ Choose exactly ONE category and subcategory from this list:
 - Food: Restaurant | Cafe | Fast food | Food delivery | Bakery | Dessert
 - Gathering: Group meal | Drinks & desserts | Gathering activity
 - Groceries: Supermarket | Convenience store | Wet market
-- Gift: Gift | Red packet | Birthday Dinner
+- Miscellaneous: Gift | Red packet | Birthday Dinner | Others
 - Bills: Phone | Internet | Utilities | Car | Insurance
-- Subscription: App | AI | Learning | Streaming | News | Gym Membership
+- Subscription: Subscriptions | Gym | Learning | Reading
 - Personal Expense: Daily essentials | Leisure clothing | Work clothing | Makeup | Skincare | Accessories | Health & supplements | Beauty treatments | Leisure activities | Learning & development | Electronics | Home | Coffee | Cafe Hopping | Bar Hopping
 - Travel Expense: Flights | Accommodation | Trip transport | Trip meals | Trip activities
 Respond ONLY with valid JSON: {"category":"...","subcategory":"..."} or {"category":null} if completely unknown.`;

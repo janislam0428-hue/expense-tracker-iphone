@@ -376,7 +376,7 @@ Choose exactly ONE category and subcategory from this list:
 - Groceries: Supermarket | Convenience store | Wet market
 - Gift: Gift | Red packet
 - Bills: Phone | Internet | Utilities | Car | Insurance
-- Subscription: App | AI | Learning | Streaming | News | Gym Membership
+- Subscription: Subscriptions | Gym | Learning | Reading
 - Personal Expense: Daily essentials | Leisure clothing | Work clothing | Makeup | Skincare | Accessories | Health & supplements | Beauty treatments | Leisure activities | Learning & development | Electronics | Home
 - Travel Expense: Flights | Accommodation | Trip transport | Trip meals | Trip activities
 Respond ONLY with valid JSON: {"category":"...","subcategory":"..."} or {"category":null} if completely unknown.`;
@@ -565,9 +565,14 @@ export async function ingestNotificationRecord(
     const categories = await db.category.findMany({ where: { archived: false } });
     if (parsed.isPersonToPerson) {
       const transferCat = categories.find(
-        (c) => c.name === (parsed.type === "income" ? "Money Received" : "Transfers to People"),
+        (c) => !c.parentId && c.name === (parsed.type === "income" ? "Money Received" : "Miscellaneous"),
       );
-      if (transferCat) categoryId = transferCat.id;
+      if (transferCat) {
+        categoryId = transferCat.id;
+        if (parsed.type !== "income") {
+          subcategoryId ??= categories.find((c) => c.parentId === transferCat.id && c.name === "Others")?.id ?? null;
+        }
+      }
     } else {
       const parent = hint && categories.find((c) => c.name === hint.category && !c.parentId);
       if (parent) categoryId = parent.id;

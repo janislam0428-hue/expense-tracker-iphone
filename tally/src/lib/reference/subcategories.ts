@@ -3,7 +3,7 @@ export const MONTHLY_TOTAL_SPENDING_CAP_HKD = 5000;
 export const CATEGORY_SUBCATEGORIES = {
   "Coffee & Cafe": ["Coffee", "Cafe", "Cafe Hopping", "Cafe food / home coffee"],
   "Bar & Wine": ["Bar Hopping", "Wine"],
-  Gift: ["Birthday Dinner"],
+  Miscellaneous: ["Birthday Dinner"],
 } as const;
 
 export type ParentCategoryWithSubs = keyof typeof CATEGORY_SUBCATEGORIES;
@@ -18,7 +18,7 @@ export interface SubcategoryRule {
 
 export const SUBCATEGORY_RULES: SubcategoryRule[] = [
   {
-    parentCategory: "Gift",
+    parentCategory: "Miscellaneous",
     subcategory: "Birthday Dinner",
     keywords: [
       "birthday dinner",

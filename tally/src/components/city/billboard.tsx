@@ -35,6 +35,7 @@ export function Billboard({ period, top, total, currency }: { period: string; to
             })}
           </ol>
         )}
+        <p className="mt-2 text-center text-[15px] text-white/60">Tap for all charts</p>
       </div>
       <div className="mx-auto h-10 w-1/2 border-x-[10px] border-[#3a3a44]" aria-hidden />
     </section>
